@@ -1,0 +1,22 @@
+---
+name: render-and-qc
+description: 视频制作中的渲染验收、盲评、液化与局部形变复测。需要根据镜头表、无声镜头、可选混音制作或核验 build/review.mov 时使用。
+---
+# 渲染验收
+
+## Blender 写实项目默认规则
+
+完整场景预告片默认 Blender Cycles 原生 UHD 3840×2160、24 fps、60 秒。核验实际渲染日志、逐帧时序与解码。静帧放大比对实拍，动态原速审看并返工。 任务开始时读取[写实场景制作规范](../blender-automation/references/realism.md)。用户指定参数优先，局部任务和预演按其原范围执行。
+
+
+读取项目中的镜头表、无声镜头、可选混音。执行计划、媒体预检、拼接和解码检查。将预览交给审片人，保留报告。将成果保存到项目内的 `build/review.mov`。逐镜成果用实际镜号替换 ID 或置于 shots/镜号/ 下。已有成果修改前另存版本。
+
+复核时，核对原稿、末帧、音画同步及所有未决问题。记录镜号、证据路径、结论与待修项。工具或素材不足时标记阻塞，区分计划和已生成文件。
+
+随套件使用时，在套件根目录运行 `python3 scripts/run.py plan 项目目录`，读取 build/jobs/render-and-qc.json。仅处理适用镜头。若还没有镜头表，先按 example/project.json 建立分镜或只完成当前上游任务。
+
+运行 `python3 scripts/run.py render 项目目录`。失败先查 build/report.json，修复后重跑。技术通过后审核 review.mov，审片意见另存 review.md。
+
+## 连续画面复核
+
+先对编码件做完整解码，再原速播放和原尺寸同帧对照。复现局部液化时启动 scripts/motion_check.py，记录误差峰值和缺测。独立盲评不能覆盖可复现缺陷。 需要实拍感、形变复测或案例复用时，按[动态验收规范](../blender-automation/references/temporal-review.md)执行。

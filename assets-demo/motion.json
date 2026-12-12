@@ -1,0 +1,64 @@
+{
+  "title": "单件往返测试",
+  "fps": 24,
+  "width": 640,
+  "height": 360,
+  "total": 24,
+  "order": [
+    "S06",
+    "S07",
+    "S08"
+  ],
+  "mix": null,
+  "shots": [
+    {
+      "id": "S06",
+      "frames": 4,
+      "action": "原位",
+      "subject": "HANDLE-A",
+      "end": "原位",
+      "skills": [
+        "blender-automation"
+      ],
+      "motion": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "S07",
+      "frames": 10,
+      "action": "平移终点",
+      "subject": "HANDLE-A",
+      "end": "平移终点",
+      "skills": [
+        "blender-automation"
+      ],
+      "motion": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "S08",
+      "frames": 10,
+      "action": "回到原位",
+      "subject": "HANDLE-A",
+      "end": "回到原位",
+      "skills": [
+        "blender-automation"
+      ],
+      "motion": [
+        1,
+        0
+      ]
+    }
+  ],
+  "blender": {
+    "samples": 3,
+    "scene": "builtin:handle",
+    "object": "Carrier",
+    "axis": "Z",
+    "distance": 0.013
+  }
+}

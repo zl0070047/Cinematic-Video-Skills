@@ -1,0 +1,33 @@
+---
+name: blender-automation
+description: Blender 写实场景创作、内外景设计、参考研究、电影布光、Cycles 预告片和三维渲染。需要根据模型、camera.csv制作或核验 scene.blend 时使用。
+---
+# 三维渲染
+
+## Blender 写实项目默认规则
+
+写实场景须主动研究参考，按实景尺度、内外细节、电影布光和真实材质迭代。先核验设备、存储、时间预算和 GPU 竞争，再分批渲染。 任务开始时读取[写实场景制作规范](references/realism.md)。用户指定参数优先，局部任务和预演按其原范围执行。
+
+
+读取项目中的模型、camera.csv。统一单位和原点，绑定机构，先渲染首中尾，再输出完整序列。保留相机与材质。将成果保存到项目内的 `scene.blend`。逐镜成果用实际镜号替换 ID 或置于 shots/镜号/ 下。已有成果修改前另存版本。
+
+复核时，检查轴心、运动极限和材质缺失。记录镜号、证据路径、结论与待修项。工具或素材不足时标记阻塞，区分计划和已生成文件。
+
+随套件使用时，在套件根目录运行 `python3 scripts/run.py plan 项目目录`，读取 build/jobs/blender-automation.json。仅处理适用镜头。若还没有镜头表，先按 example/project.json 建立分镜或只完成当前上游任务。
+
+## 单轴自动渲染
+
+需要真实 Blender 输出时读套件根目录 blender.md。单轴连续项目在根目录执行 `python3 -B scripts/blender.py 项目目录`。成功标准是 build/report.json 中 mode=render 且 status=PASS，再核对首中尾帧。此模式的运动由 project.json 中 motion 定义，使用内置相机或源工程相机，无需 camera.csv。
+
+## 资产导入
+当输入是 GLB、glTF、FBX、OBJ 或 STL 时，读取套件根目录 assets.md。先运行 scripts/assets.py，查看 catalog.json 和预览。只将通过检查的单件用 scripts/asset_motion.py 交给 01。
+
+## 材质预演
+对 01.1 工程切换产品材质与灯光时，读取根目录 studio.md，指定目标网格，运行 scripts/studio.py。核对 slots.json 和对照图后，将 hero 工程交给 01.2。
+
+## 01.4 齿轮与连杆
+需要预演平面齿轮驱动曲柄滑块时，读取根目录 mechanism.md。给定角度和行程后校验是否在单调段内，运行 scripts/mechanism.py，使用 scripts/verify_rig.py 复测保存的驱动与限位。区分运动预演、动力学和实物验证。
+
+## 连续画面复核
+
+先高风险片段试拍，再逐帧渲染。标出完整几何、限定视角投影和局部重渲，编码前核查全幅序列、依赖与日志。 需要实拍感、形变复测或案例复用时，按[动态验收规范](references/temporal-review.md)执行。

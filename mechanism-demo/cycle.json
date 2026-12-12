@@ -1,0 +1,11 @@
+{
+ "teeth":[18,36], "module_mm":2, "radius_mm":13, "rod_mm":62,
+ "shaft_limits_deg":[0,360], "slide_limits_mm":[0,26],
+ "fps":16, "width":720, "height":404, "samples":5,
+ "stages":[
+   {"name":"idle","frames":8,"to_deg":0},
+   {"name":"extend","frames":32,"to_deg":360},
+   {"name":"hold","frames":12,"to_deg":360}
+ ],
+ "reset_frames":32, "settle_frames":8
+}

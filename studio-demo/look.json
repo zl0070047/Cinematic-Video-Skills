@@ -1,0 +1,6 @@
+{
+ "objects":["Face"],"materials":["paint","piano","aluminium","chrome","carbon","matte"],
+ "lights":["white","dark","blue","rim"],"width":800,"height":450,"samples":12,
+ "paint_rgb":[0.44,0.012,0.018],"view":[0.35,-0.92,1.55],
+ "hero":["paint","dark"]
+}

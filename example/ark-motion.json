@@ -1,0 +1,8 @@
+{
+  "width":3840, "height":2160, "fps":24, "frames":240, "group":6,
+  "shots":[
+    {"id":"sea","first":1,"last":96,"manual":"独立复看云层、烟羽与船首破浪，水面不按刚体打分","regions":{}},
+    {"id":"deck","first":97,"last":144,"regions":{"deck_crew":[2950,974,3550,1370],"rail_water":[108,1106,1050,1410]}},
+    {"id":"bay","first":145,"last":240,"regions":{"door":[866,888,1048,1262],"can":[313,1176,706,1508]}}
+  ]
+}

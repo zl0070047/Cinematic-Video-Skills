@@ -1,0 +1,24 @@
+{
+  "assets": [
+    {
+      "id": "grip-glb",
+      "file": "source/grip.glb"
+    },
+    {
+      "id": "grip-gltf",
+      "file": "source/grip.gltf"
+    },
+    {
+      "id": "grip-fbx",
+      "file": "source/grip.fbx"
+    },
+    {
+      "id": "grip-obj",
+      "file": "source/grip.obj"
+    },
+    {
+      "id": "grip-stl",
+      "file": "source/grip.stl"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+ "fps": 12, "frames": 18, "width": 480, "height": 270, "samples": 3,
+ "shots": ["dolly_in","dolly_out","orbit","truck","pedestal","crane","tracking","fpv","macro","rack_focus","dolly_zoom","bezier"]
+}

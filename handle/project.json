@@ -1,0 +1,64 @@
+{
+  "title": "外把手 · 直线伸缩示意",
+  "fps": 24,
+  "width": 640,
+  "height": 360,
+  "total": 72,
+  "order": [
+    "S06",
+    "S07",
+    "S08"
+  ],
+  "mix": null,
+  "shots": [
+    {
+      "id": "S06",
+      "frames": 24,
+      "action": "闭合待机",
+      "subject": "HANDLE-A",
+      "end": "齐平",
+      "skills": [
+        "blender-automation"
+      ],
+      "motion": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "S07",
+      "frames": 24,
+      "action": "把手展开",
+      "subject": "HANDLE-A",
+      "end": "完全展开",
+      "skills": [
+        "blender-automation"
+      ],
+      "motion": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "S08",
+      "frames": 24,
+      "action": "把手复位",
+      "subject": "HANDLE-A",
+      "end": "恢复齐平",
+      "skills": [
+        "blender-automation"
+      ],
+      "motion": [
+        1,
+        0
+      ]
+    }
+  ],
+  "blender": {
+    "samples": 5,
+    "scene": "builtin:handle",
+    "object": "Carrier",
+    "axis": "Z",
+    "distance": 0.035
+  }
+}

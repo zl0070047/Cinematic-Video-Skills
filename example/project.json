@@ -1,0 +1,51 @@
+{
+  "title": "外把手动作预演 · 色块测试",
+  "fps": 24,
+  "width": 320,
+  "height": 180,
+  "total": 72,
+  "order": [
+    "S06",
+    "S07",
+    "S08"
+  ],
+  "mix": "mix.wav",
+  "shots": [
+    {
+      "id": "S06",
+      "frames": 24,
+      "action": "闭合待机",
+      "subject": "HANDLE-A",
+      "end": "齐平",
+      "skills": [
+        "cinematic-camera",
+        "digital-twin",
+        "color-grading"
+      ]
+    },
+    {
+      "id": "S07",
+      "frames": 24,
+      "action": "把手展开",
+      "subject": "HANDLE-A",
+      "end": "完全展开",
+      "skills": [
+        "cinematic-camera",
+        "digital-twin",
+        "color-grading"
+      ]
+    },
+    {
+      "id": "S08",
+      "frames": 24,
+      "action": "把手复位",
+      "subject": "HANDLE-A",
+      "end": "恢复齐平",
+      "skills": [
+        "cinematic-camera",
+        "digital-twin",
+        "color-grading"
+      ]
+    }
+  ]
+}

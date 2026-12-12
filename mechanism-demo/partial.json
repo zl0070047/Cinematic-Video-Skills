@@ -1,0 +1,30 @@
+{
+  "teeth": [
+    20,
+    40
+  ],
+  "module_mm": 2,
+  "radius_mm": 13,
+  "rod_mm": 70,
+  "shaft_limits_deg": [
+    0,
+    360
+  ],
+  "slide_limits_mm": [
+    0,
+    14
+  ],
+  "fps": 16,
+  "width": 320,
+  "height": 180,
+  "samples": 2,
+  "stages": [
+    {
+      "name": "extend",
+      "frames": 4,
+      "to_deg": 180
+    }
+  ],
+  "reset_frames": 4,
+  "settle_frames": 1
+}
