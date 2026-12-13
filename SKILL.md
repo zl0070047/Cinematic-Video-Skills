@@ -29,3 +29,21 @@ Pull reference patterns from the included demo directories before writing new sc
 Requires Python 3.9+, `ffmpeg`, and `ffprobe` (no Blender or API keys needed):
 ```bash
 python3 -B scripts/demo.py test-run
+```
+Expected result: `DEMO PASS` and a generated `test-run/build/review.mov` (3-second color-bar clip with test audio). The 5 `FAIL` lines during execution are intentional fault-injection checks (misordered, missing, and duplicate inputs).
+
+## Local Deformation & Motion QA
+Copy and adapt `example/ark-motion.json` to match your video resolution, shot boundaries, and target bounding boxes, then run:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -B scripts/test_motion.py
+python3 -B scripts/motion_check.py input.mp4 example/ark-motion.json review-new
+```
+Review the generated report, CSV, and full-resolution local crops. Real motion can produce high residuals and low scores do not guarantee realism—always pass identical, unannotated frames separately to two independent reviewers, preserve both verdicts, and re-test fixes on the same scope.
+
+## Operational Constraints
+- Blender examples are tested against Blender 5.3.1 (Cycles).
+- Selected annotation and contact-sheet tools require macOS (Swift / AppKit).
+- Do not assume scripts will auto-call external generative video APIs, auto-spawn reviewers, or render an unsupervised full movie.
