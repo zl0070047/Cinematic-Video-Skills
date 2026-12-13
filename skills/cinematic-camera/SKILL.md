@@ -20,4 +20,4 @@ description: 视频制作中的虚拟摄影。需要根据分镜、场景尺度�
 
 ## 连续画面复核
 
-先验证资产能支持的视角。对投影镜头试拍极限位置，检查门框、工具和圆孔的形变。限制光心移动时写明视差代价。 需要实拍感、形变复测或案例复用时，按[动态验收规范](../blender-automation/references/temporal-review.md)执行。
+先验证资产能支持的视角。对投影镜头试拍极限位置，检查门框、工具和圆孔的形变。限制光心移动时写明视差代价。纯 3D 建模项目在锁定最终机位前，必须先通过 ±55° 方位角与 35° 高俯视的 4 视角白模绕飞验证，确认无背面空壳或单面幕布。 需要实拍感、形变复测或案例复用时，按[动态验收规范](../blender-automation/references/temporal-review.md)与[纯 3D 建模硬验收规范](../blender-automation/references/pure-3d-gate.md)执行。

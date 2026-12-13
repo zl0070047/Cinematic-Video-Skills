@@ -31,3 +31,7 @@ description: Blender 写实场景创作、内外景设计、参考研究、电�
 ## 连续画面复核
 
 先高风险片段试拍，再逐帧渲染。标出完整几何、限定视角投影和局部重渲，编码前核查全幅序列、依赖与日志。 需要实拍感、形变复测或案例复用时，按[动态验收规范](references/temporal-review.md)执行。
+
+## 纯 3D 建模硬验收（禁 2.5D 投影）
+
+用户要求纯 3D 建模或自由绕飞时，先读取[纯 3D 建模硬验收规范](references/pure-3d-gate.md)。严禁用 2D 生成图相机投影或主体纯 `Emission` 自发光冒充三维建模与光照。先出统一灰白模（Clay）的 4 个大角度视图（主视角、左偏 55°、右偏 55°、高俯视 35°）过审几何与比例，再上 `Principled BSDF` 物理材质与真实光源/HDRI。正式渲染前运行 `python3 -B scripts/pure3d_check.py scene.blend 输出目录 --clay`，`report.json` 为 `PASS` 后方可继续。

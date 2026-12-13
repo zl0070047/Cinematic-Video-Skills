@@ -6,6 +6,10 @@
 
 沿用 17 个工种和已有接口。读取 [动态验收规范](skills/blender-automation/references/temporal-review.md)，按 [样例配置](example/ark-motion.json) 修改镜头边界与局部窗口。执行 `python3 scripts/motion_check.py 成片.mp4 窗口.json 新输出目录`。保留报告、局部原尺寸截图、旧版和新版本的 CSV，再记录原速复核及独立意见。该工具只读影片，不会修片。通用脚本 run.py 仍负责分工和技术验收，具体 Blender 工作由独立脚本与工程完成。
 
+## 01.5.3 纯 3D 建模硬验收（禁 2.5D 投影）
+
+用户要求纯 3D 建模或自由绕飞时，读取 [纯 3D 建模硬验收规范](skills/blender-automation/references/pure-3d-gate.md)。先执行 `python3 -B scripts/pure3d_check.py 场景.blend 输出目录 --clay`，核验 `.blend` 内无 `TexImage -> Emission` 2.5D 投影作弊、具备真实光源/HDRI 与物理 BSDF 材质，并生成 4 视角白模图（`00_front` / `01_left55` / `02_right55` / `03_top35`）先过几何评审，再进入 PBR 材质与最终渲染。
+
 ## 先跑一次
 
 在解压后的套件根目录打开终端。计划阶段只需 Python 3.9 或以上。媒体阶段需能在 PATH 找到 ffmpeg 和 ffprobe，样例还需 lavfi、PNG 和 PCM 支持。若本机已安装 VideoFusion 且命令行未找到这两个程序，可在当前终端先执行 `export PATH="/Applications/VideoFusion-macOS.app/Contents/Resources:$PATH"`。

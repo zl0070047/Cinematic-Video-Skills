@@ -20,3 +20,7 @@ description: 视频制作中的渲染验收、盲评、液化与局部形变复�
 ## 连续画面复核
 
 先对编码件做完整解码，再原速播放和原尺寸同帧对照。复现局部液化时启动 scripts/motion_check.py，记录误差峰值和缺测。独立盲评不能覆盖可复现缺陷。 需要实拍感、形变复测或案例复用时，按[动态验收规范](../blender-automation/references/temporal-review.md)执行。
+
+## 纯 3D 白模与反作弊核验
+
+纯 3D 建模项目必须先运行 `python3 -B scripts/pure3d_check.py 场景.blend 输出目录 --clay`，核验无 `TexImage -> Emission` 2.5D 投影作弊、具备真实光源/HDRI 与物理 BSDF 材质，且 4 视角白模经 A/B 评审确认结构完整后再进入正式渲染。纯 3D 项目按 3D CG 结构完整度与 PBR 光影层次评审，不以单视角照片实拍盲测倒逼模型贴图偷懒。详见[纯 3D 建模硬验收规范](../blender-automation/references/pure-3d-gate.md)。
