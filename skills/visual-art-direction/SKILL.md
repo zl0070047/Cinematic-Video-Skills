@@ -17,4 +17,4 @@ description: 视频制作中的视觉美术。需要根据分镜、品牌参考�
 
 ## 连续画面复核
 
-分别保存几何证据、气氛参考和美术推演，注明源图像素。实拍感盲评与动态连续性分别判定。 需要实拍感、形变复测或案例复用时，按[动态验收规范](../blender-automation/references/temporal-review.md)执行。
+分别保存几何证据、气氛参考和美术推演，注明源图像素。实拍感盲评与动态连续性分别判定。纯 3D 建模项目改按 3D CG 几何层次与 PBR 材质光照响应评审，禁止以“像实拍照片”为由用 2D 投影图替代三维建模。需要实拍感、形变复测或案例复用时，按[动态验收规范](../blender-automation/references/temporal-review.md)与[纯 3D 建模硬验收规范](../blender-automation/references/pure-3d-gate.md)执行。

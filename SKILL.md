@@ -1,9 +1,9 @@
 ---
 name: cinematic-video-skills
-description: 17 modular skills for AI-assisted local video production with Blender Cycles, FFmpeg assembly, dual independent shot review, and local deformation detection.
+description: 17 modular skills for AI-assisted local video production with Blender Cycles, FFmpeg assembly, dual independent shot review, local deformation detection, and pure-3D clay gate auditing.
 ---
 
-# Cinematic Video Skills (v01.5.2)
+# Cinematic Video Skills (v01.5.3)
 
 Break a video project into assignable, reworkable, and re-testable shots using 17 modular skills, Blender Cycles, FFmpeg, and a dual independent QA loop.
 
@@ -18,6 +18,7 @@ Before executing any production or review task:
 - **Assets & Cinematography:** `blender.md`, `assets.md`, `camera.md` (scenes, previews, camera trajectories)
 - **Lighting, Materials & Animation:** `studio.md`, `mechanism.md`, `twin.md` (frame-by-frame renders and motion logs)
 - **Dual Independent Review & Rework:** `review-template.md` (problem frames, fix scope, and re-test verdict)
+- **Pure-3D Anti-Projection Gate:** `skills/blender-automation/references/pure-3d-gate.md` (ban 2.5D camera-projection shortcuts, require 4-angle clay pass)
 
 ## Worked Examples
 Pull reference patterns from the included demo directories before writing new scene or pipeline code:
@@ -42,6 +43,13 @@ python3 -B scripts/test_motion.py
 python3 -B scripts/motion_check.py input.mp4 example/ark-motion.json review-new
 ```
 Review the generated report, CSV, and full-resolution local crops. Real motion can produce high residuals and low scores do not guarantee realism—always pass identical, unannotated frames separately to two independent reviewers, preserve both verdicts, and re-test fixes on the same scope.
+
+## Pure-3D Geometry & Anti-Projection Audit (v01.5.3)
+When a task requires true 3D modeling or free camera orbit, run the `.blend` auditor before lighting or batch rendering to catch `TexImage -> Emission` 2.5D projection shortcuts and generate 4-angle clay geometry checks (`00_front`, `01_left55`, `02_right55`, `03_top35`):
+```bash
+python3 -B scripts/pure3d_check.py scene.blend pure3d-audit --clay
+```
+Only proceed to PBR shading and final rendering after `report.json` reports `PASS` and the 4-angle clay renders pass review.
 
 ## Operational Constraints
 - Blender examples are tested against Blender 5.3.1 (Cycles).

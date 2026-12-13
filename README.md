@@ -2,7 +2,7 @@
 
 **17 个视频制作 Skill · Blender Cycles · FFmpeg · 双人独立审片**
 
-把一条视频拆成能分工、能返工、能复测的镜头。适合用 Codex 等编码助手组织本地视频项目，也可以独立运行 Python 工具。当前版本为 01.5.2。
+把一条视频拆成能分工、能返工、能复测的镜头。适合用 Codex 等编码助手组织本地视频项目，也可以独立运行 Python 工具。当前版本为 01.5.3。
 
 ## 三分钟跑通合片测试
 
@@ -27,7 +27,7 @@ python3 -B scripts/demo.py test-run
 | 分镜与分工 | [执行手册](guide.md) | 逐镜任务卡与时间线 |
 | 资产与摄影 | [Blender](blender.md) · [导入](assets.md) · [运镜](camera.md) | 场景、预览与摄影机轨迹 |
 | 灯光与动画 | [材质](studio.md) · [机构](mechanism.md) · [数字展示](twin.md) | 逐帧画面与运动记录 |
-| 审片与返工 | [双人复审](skills/blender-automation/references/temporal-review.md) · [记录模板](review-template.md) | 问题帧、修改范围及复测结论 |
+| 审片与返工 | [双人复审](skills/blender-automation/references/temporal-review.md) · [纯 3D 门禁](skills/blender-automation/references/pure-3d-gate.md) · [记录模板](review-template.md) | 问题帧、四视角白模、修改范围及复测结论 |
 
 Blender 示例使用 5.3.1 测试。部分标注与拼图工具使用 macOS Swift 和 AppKit。测试模型可按资产说明从源码生成。通用调度脚本不会自动调用生成模型、启动两位评审或生成完整影片。
 
@@ -46,6 +46,16 @@ python3 -B scripts/motion_check.py input.mp4 example/ark-motion.json review-new
 ```
 
 检查输出的报告、CSV 和原尺寸局部。真实运动也可能产生高残差，分数低不能证明画面真实。复查时把未标注的同一段画面分别交给两位评审，保留各自结论，修正后按原范围复测。
+
+## 纯 3D 建模硬验收（01.5.3 新增）
+
+当任务要求**纯 3D 建模或自由绕飞**时，模型在“像实拍”盲测压力下容易偷偷改用 2D 生成图相机投影 + `Emission` 自发光糊弄过关。01.5.3 新增 [纯 3D 建模硬验收规范](skills/blender-automation/references/pure-3d-gate.md) 与自动化审计脚本，在正式渲染前强制拦截 2.5D 投影作弊，并先出 4 视角灰白模（主视角、左偏 55°、右偏 55°、高俯视 35°）过审几何结构：
+
+```bash
+python3 -B scripts/pure3d_check.py scene.blend pure3d-audit --clay
+```
+
+脚本直接检查 `.blend` 内的三维网格、`TexImage -> Emission` 投影特征、纯自发光占比及真实光源/HDRI，`report.json` 返回 `PASS` 且四视角白模通过后，再进入 PBR 材质与最终序列渲染。
 
 ## 许可
 
