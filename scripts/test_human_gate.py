@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from human_gate import STAGES, verify, stages
+from human_gate import STAGES, verify, stages, archive_base, fingerprint
 from run import asset_plans, ROOT
 
 
@@ -28,6 +28,17 @@ class Gate(unittest.TestCase):
         for key in STAGES[name].split():
             content = b'\x89PNG\r\n\x1a\n' if key.endswith('.png') else b'0000ftyp'
             (path / key).write_bytes(content + key.encode())
+        if name == 'base':
+            metrics = ('head_height','face_width','stature','shoulder_width','hand_length')
+            spec = dict(asset='test',source_version='test',rights_evidence='test',rights_confirmed=True,
+                        revision='v001',parent=None,selection='test',changes='test',
+                        orientation='test',visual_checks='test',meshes={'Body':dict(boundary_edges=0)},
+                        measurements={k:dict(target_mm=100,tolerance_mm=1,basis='test') for k in metrics})
+            write(path/'base.json',spec)
+            write(path/'import.json',dict(imported_sha256=fingerprint(path/'imported.blend'),source_sha256='a'*64))
+            write(path/'topology.json',dict(status='PASS',errors=[],
+                  after=dict(meshes={'Body':dict(boundaries=0)},mm={k:100 for k in metrics}),
+                  evidence={k:fingerprint(path/k) for k in ('base.json','base.blend','import.json','imported.blend')}))
         if name == 'clay':
             write(path / 'report.json', dict(status='PASS', violations=[],
                   blend_file=str(path/'head.blend'), clay_renders=list(map(str,path.glob('0*.png')))))
@@ -37,6 +48,54 @@ class Gate(unittest.TestCase):
         for slot in 'AB':
             write(path/(slot+'.json'),dict(packet=packet,reviewer=slot,observation='fixture '+slot,
                                              verdict='PASS',blockers=[]))
+
+        if name == 'base':
+            archive_base(path)
+
+    def test_archive(self):
+        self.stage('brief')
+        self.stage('base')
+        with self.assertRaises(FileExistsError):
+            archive_base(self.folder/'base')
+        (self.folder/'history'/'v001'/'base'/'base.blend').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError,'归档不符'):
+            verify(self.root,self.person,'clay')
+
+    def test_parent(self):
+        self.stage('brief')
+        self.stage('base')
+        path=self.folder/'base'
+        parent=self.folder/'history'/'v001'/'base'/'base.blend'
+        spec=json.loads((path/'base.json').read_text())
+        spec.update(revision='v002',parent='v001',parent_sha256=fingerprint(parent))
+        spec['measurements']['face_width']['target_mm']=104
+        write(path/'base.json',spec)
+        (path/'base.blend').write_bytes(b'updated')
+        report=json.loads((path/'topology.json').read_text())
+        report['after']['mm']['face_width']=104
+        for key in ('base.json','base.blend'):
+            report['evidence'][key]=fingerprint(path/key)
+        write(path/'topology.json',report)
+        packet=verify(self.root,self.person,'base',True)
+        with self.assertRaisesRegex(ValueError,'版本已变'):
+            verify(self.root,self.person,'base')
+        for slot in 'AB':
+            write(path/(slot+'.json'),dict(packet=packet,reviewer=slot,observation='new '+slot,
+                                             verdict='PASS',blockers=[]))
+        verify(self.root,self.person,'base')
+        archive_base(path)
+        self.stage('clay')
+        verify(self.root,self.person,'clay')
+        parent.write_bytes(b'replaced')
+        with self.assertRaisesRegex(ValueError,'父版本'):
+            verify(self.root,self.person,'clay')
+
+    def test_stale_audit(self):
+        self.stage('brief')
+        self.stage('base')
+        (self.folder/'base'/'base.blend').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError,'检查已过期'):
+            verify(self.root,self.person,'base',True)
 
     def test_chain(self):
         for name in stages(self.person):
