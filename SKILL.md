@@ -1,11 +1,14 @@
 ---
 name: cinematic-video-skills
-description: 17 modular skills for AI-assisted local video production with Blender Cycles, FFmpeg assembly, dual independent shot review, local deformation detection, and pure-3D clay gate auditing.
+description: Tripo-first 3D modeling for people, animals and plants (人物、动物、植物) and 17 modular skills for AI-assisted local video production with Blender Cycles, FFmpeg assembly, dual independent shot review, local deformation detection, and pure-3D clay gate auditing.
 ---
 
-# Cinematic Video Skills (v01.5.3)
+# Cinematic Video Skills (v01.5.4)
 
 Break a video project into assignable, reworkable, and re-testable shots using 17 modular skills, Blender Cycles, FFmpeg, and a dual independent QA loop.
+
+## Tripo first
+新建或重建人物、动物、植物三维模型时，先读[Tripo 建模流程](tripo.md)，逐个主体先用 Tripo 生成，再导入 Blender。无法生成时记录阻塞，禁止擅自改用代码捏制主体。
 
 ## Entry Protocol
 Before executing any production or review task:

@@ -34,6 +34,32 @@ def validate(d):
     check(d.get('mix') in (None,'mix.wav'),'mix 仅支持 mix.wav 或 null')
     return timeline
 catalog={s['skill']:s for s in read(ROOT/'skills.json')}
+def tripo_plan(shots):
+    """Collect generation inputs only. Never submit jobs or persist credentials."""
+    import re
+    models={}
+    for shot in shots:
+        sid=shot['id']
+        items=shot.get('organic',[])
+        check(isinstance(items,list),sid+' organic 必须为数组')
+        for item in items:
+            check(isinstance(item,dict),sid+' organic 资产格式错误')
+            key=item.get('id')
+            check(isinstance(key,str) and re.fullmatch('[a-zA-Z0-9_-]+',key),sid+' 资产 id 无效')
+            kind=item.get('kind')
+            check(kind in ('human','animal','plant'),sid+' '+key+' 需标明 human、animal 或 plant')
+            prompt=item.get('prompt')
+            check(isinstance(prompt,str) and prompt.strip(),sid+' '+key+' 缺少描述')
+            refs=item.get('refs',[])
+            check(isinstance(refs,list) and all(isinstance(x,str) and x.strip() and
+                  not Path(x).is_absolute() and '..' not in Path(x).parts for x in refs),
+                  sid+' '+key+' refs 须为项目相对路径数组')
+            model=dict(id=key,kind=kind,prompt=prompt.strip(),refs=refs)
+            row=models.setdefault(key.lower(),dict(model=model,shots=[]))
+            check(row['model']==model,sid+' '+key+' 与已有资产定义冲突，请统一或更换 id')
+            if sid not in row['shots']:row['shots'].append(sid)
+    return dict(provider='Tripo',mode='plan',tasks=list(models.values()))
+
 def video(p,n,final=False):
     streams=probe(p)
     check([v['codec_type'] for v in streams]==(['video','audio'] if final and d.get('mix') else ['video']),str(p)+' 轨道错误')
@@ -46,6 +72,9 @@ def sound(a):
     check(a['codec_type']=='audio' and int(a['sample_rate'])==48000 and abs(float(a['duration'])-d['total']/d['fps'])<=1/d['fps'],'音频采样率或长度不符')
 def main():
     t=validate(d)
+    plan=tripo_plan(t)
+    save(b/"tripo-plan.json",plan)
+    report["tripo_models"]=len(plan["tasks"])
     jobs=b/'jobs';jobs.mkdir(exist_ok=True)
     save(b/'timeline.json',t)
     for k,s in catalog.items():
