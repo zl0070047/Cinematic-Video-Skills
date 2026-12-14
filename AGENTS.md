@@ -1,6 +1,6 @@
 # 视频制作项目
 
-新建或重建人物、动物、植物三维模型时，先读[Tripo 建模流程](tripo.md)，逐个主体先用 Tripo 生成，再导入 Blender。无法生成时记录阻塞，禁止擅自改用代码捏制主体。
+逐镜或逐件识别主体。写实人物（含未标风格的人物、头部、手及旧模返修）先读[写实人物流程](human.md)，以标准人体基础网格重建解剖，逐阶段双人看图验收。Tripo 人物仅供参考。明确风格化人物、动物和植物沿用[Tripo 流程](tripo.md)。
 
 涉及 Blender 场景创作、设计、渲染或预告片时，先读 skills/blender-automation/SKILL.md 与 skills/blender-automation/references/realism.md。只更新规则时不启动渲染。套件示例分辨率与帧率仅供预演，不能用于替代正式交付。
 

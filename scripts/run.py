@@ -34,7 +34,7 @@ def validate(d):
     check(d.get('mix') in (None,'mix.wav'),'mix 仅支持 mix.wav 或 null')
     return timeline
 catalog={s['skill']:s for s in read(ROOT/'skills.json')}
-def tripo_plan(shots):
+def asset_plans(shots):
     """Collect generation inputs only. Never submit jobs or persist credentials."""
     import re
     models={}
@@ -55,10 +55,22 @@ def tripo_plan(shots):
                   not Path(x).is_absolute() and '..' not in Path(x).parts for x in refs),
                   sid+' '+key+' refs 须为项目相对路径数组')
             model=dict(id=key,kind=kind,prompt=prompt.strip(),refs=refs)
+            if kind=='human':
+                model['style']=item.get('style','realistic')
+                check(model['style'] in ('realistic','stylized'),key+' style 应为 realistic 或 stylized')
+                if model['style']=='realistic':
+                    model['scope']=item.get('scope','full')
+                    check(model['scope'] in ('head','full'),key+' scope 应为 head 或 full')
             row=models.setdefault(key.lower(),dict(model=model,shots=[]))
             check(row['model']==model,sid+' '+key+' 与已有资产定义冲突，请统一或更换 id')
             if sid not in row['shots']:row['shots'].append(sid)
-    return dict(provider='Tripo',mode='plan',tasks=list(models.values()))
+    humans,other=[],[]
+    for row in models.values():
+        (humans if row['model'].get('style')=='realistic' else other).append(row)
+    return dict(provider='Tripo',mode='plan',tasks=other),dict(provider='standard-base',mode='plan',tasks=humans)
+
+def tripo_plan(shots):
+    return asset_plans(shots)[0]
 
 def video(p,n,final=False):
     streams=probe(p)
@@ -72,7 +84,9 @@ def sound(a):
     check(a['codec_type']=='audio' and int(a['sample_rate'])==48000 and abs(float(a['duration'])-d['total']/d['fps'])<=1/d['fps'],'音频采样率或长度不符')
 def main():
     t=validate(d)
-    plan=tripo_plan(t)
+    plan,people=asset_plans(t)
+    save(b/'human-plan.json',people)
+    report['human_models']=len(people['tasks'])
     save(b/"tripo-plan.json",plan)
     report["tripo_models"]=len(plan["tasks"])
     jobs=b/'jobs';jobs.mkdir(exist_ok=True)
@@ -81,6 +95,9 @@ def main():
         save(jobs/(k+'.json'),dict(**s,project=d['title'],fps=d['fps'],assigned=[x for x in t if k in x['skills']],context='../../project.json'))
     report.update(count=len(t),frames=d['total'])
     if cmd=='plan':return
+    from human_gate import verify
+    for person in people['tasks']:
+        verify(root,person)
     sig=None
     for x in t:
         info=video(root/x['file'],x['frames'])

@@ -1,6 +1,6 @@
 # 01.1 ｜ 三维资产导入与交接
 
-新建或重建人物、动物、植物三维模型时，先读[Tripo 建模流程](tripo.md)，逐个主体先用 Tripo 生成，再导入 Blender。无法生成时记录阻塞，禁止擅自改用代码捏制主体。
+逐镜或逐件识别主体。写实人物（含未标风格的人物、头部、手及旧模返修）先读[写实人物流程](human.md)，以标准人体基础网格重建解剖，逐阶段双人看图验收。Tripo 人物仅供参考。明确风格化人物、动物和植物沿用[Tripo 流程](tripo.md)。
 
 在包含 scripts 的目录使用 Python 3.9+ 和 Blender 5.3.1（实测）。Blender 默认从 PATH 或 macOS 应用目录查找，可用 BLENDER_BIN 指定可执行文件。导入静态模型无需媒体工具。合片沿用 blender.md 中的 FFmpeg、FFprobe 配置。
 

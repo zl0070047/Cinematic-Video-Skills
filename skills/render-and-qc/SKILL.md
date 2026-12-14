@@ -24,3 +24,7 @@ description: 视频制作中的渲染验收、盲评、液化与局部形变复�
 ## 纯 3D 白模与反作弊核验
 
 纯 3D 建模项目必须先运行 `python3 -B scripts/pure3d_check.py 场景.blend 输出目录 --clay`，核验无 `TexImage -> Emission` 2.5D 投影作弊、具备真实光源/HDRI 与物理 BSDF 材质，且 4 视角白模经 A/B 评审确认结构完整后再进入正式渲染。纯 3D 项目按 3D CG 结构完整度与 PBR 光影层次评审，不以单视角照片实拍盲测倒逼模型贴图偷懒。详见[纯 3D 建模硬验收规范](../blender-automation/references/pure-3d-gate.md)。
+
+## 写实人物
+
+执行[分阶段视觉验收](../../human.md)。先查当前镜头涉及的全部人物及其已通过范围。技术合格不得覆盖任一视觉退回或待证。

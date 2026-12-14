@@ -1,14 +1,16 @@
 ---
 name: cinematic-video-skills
-description: Tripo-first 3D modeling for people, animals and plants (人物、动物、植物) and 17 modular skills for AI-assisted local video production with Blender Cycles, FFmpeg assembly, dual independent shot review, local deformation detection, and pure-3D clay gate auditing.
+description: 写实人物制作、数字人重建、标准人体基础网格、解剖白模、分阶段视觉验收与返修。用于 Blender 人物建模、绑定和视频制作，也支持 Tripo 动植物、分镜、合成、双人审片及三维检查。
 ---
 
-# Cinematic Video Skills (v01.5.4)
+# Cinematic Video Skills (v01.6.0)
 
 Break a video project into assignable, reworkable, and re-testable shots using 17 modular skills, Blender Cycles, FFmpeg, and a dual independent QA loop.
 
-## Tripo first
-新建或重建人物、动物、植物三维模型时，先读[Tripo 建模流程](tripo.md)，逐个主体先用 Tripo 生成，再导入 Blender。无法生成时记录阻塞，禁止擅自改用代码捏制主体。
+## 人物与资产分流
+逐镜或逐件识别主体。写实人物（含未标风格的人物、头部、手及旧模返修）先读[写实人物流程](human.md)，以标准人体基础网格重建解剖，逐阶段双人看图验收。Tripo 人物仅供参考。明确风格化人物、动物和植物沿用[Tripo 流程](tripo.md)。
+
+写实人物先执行 human.md。单件用 scripts/human_gate.py，分镜用 scripts/run.py plan 分流。未通过当前阶段时只修复该阶段或回退，禁止凭纯三维报告、面数或动作数据进入后续制作。
 
 ## Entry Protocol
 Before executing any production or review task:
