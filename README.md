@@ -1,8 +1,10 @@
 # Cinematic Video Skills
 
-> **首次安装 v2.0.0-alpha.3** · [下载独立 ZIP](https://raw.githubusercontent.com/zl0070047/Cinematic-Video-Skills/main/dist/cinematic-video-v2-2.0.0-alpha.3.zip) · [SHA-256](dist/cinematic-video-v2-2.0.0-alpha.3.zip.sha256) · [部署指南](v2/references/setup.md) · [使用手册](v2/README.md)
+> **首次安装 v2.0.0-alpha.4** · [下载独立 ZIP](https://raw.githubusercontent.com/zl0070047/Cinematic-Video-Skills/main/dist/cinematic-video-v2-2.0.0-alpha.4.zip) · [SHA-256](dist/cinematic-video-v2-2.0.0-alpha.4.zip.sha256) · [部署指南](v2/references/setup.md) · [使用手册](v2/README.md)
 >
 > 解压并进入含 install.py 的目录。macOS / Linux 运行 `python3 -B install.py`，Windows 运行 `py -3 -B install.py`。只做镜头规划需要 Python 3.9+。请勿直接安装整个仓库。
+>
+> 已有完整旧版可用 `install.py --upgrade` 配合相应 Python 命令升级，旧目录自动备份。[双人审片与 UE 检查](v2/README.md)
 >
 > 安装后运行 `python3 -B start.py`（Windows 用 `py -3 -B start.py`）按需检查。包内自带 Three.js。macOS 已验证 Chrome WebGPU 贴图、Blender CPU 六帧试渲与 FFmpeg 合片。UE 队列仍待实测。下文保留 01.6.2 的使用说明与历史案例。
 

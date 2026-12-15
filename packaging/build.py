@@ -7,11 +7,11 @@ import zipfile
 repo = Path(__file__).resolve().parents[1]
 src = repo/'v2'
 name = 'cinematic-video-v2'
-version = '2.0.0-alpha.3'
+version = '2.0.0-alpha.4'
 files = """
 LICENSE README.md SKILL.md install.py start.py vendor/three-r180.zip scripts/benchmark.py
 references/direction.md references/setup.md examples/project.json examples/review.json
-scripts/pipeline.py scripts/cycles.py scripts/queue_ue.py scripts/surface.py scripts/surface.html
+scripts/pipeline.py scripts/cycles.py scripts/queue_ue.py scripts/ue_check.py scripts/ue_probe.py scripts/reviews.py tests/smoke_ue.py scripts/surface.py scripts/surface.html
 tests/smoke_blender.py tests/test_pipeline.py tests/test_setup.py
 """.split()
 data = {}

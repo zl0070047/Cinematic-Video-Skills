@@ -65,7 +65,7 @@ def guide(profile):
                     print(' ',error)
             continue
         print(LABELS[name],'依赖已找到。',{'media':'合片可进一步试测。',
-              'ue':'仍需在编辑器中核验 Python、MRQ、地图与序列。',
+              'ue':'在已打开的 UE 编辑器执行 scripts/ue_check.py，检查 API 与队列。另需核验地图与序列。',
               'surface':'浏览器 WebGPU 仍需实测。',
               'blender':'后台 Metal 检测结果为 '+report.get('runtime',{}).get('metal','unverified')}[name])
     if profile in ('blender','all'):

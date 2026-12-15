@@ -114,6 +114,42 @@ class Setup(unittest.TestCase):
         self.assertTrue(v.readiness('blender',report))
         self.assertTrue(v.readiness('surface',report))
 
+    def test_ue_missing_and_disabled(self):
+        import ue_check
+        shot=v.read(BASE/'examples/project.json')['shots'][1]
+        path=self.root/shot['scene']
+        v.write(path,{'Plugins':[]})
+        with self.assertRaisesRegex(ValueError,'Missing map'):
+            ue_check.project_checks(self.root,shot)
+        for key in shot['dependencies']:
+            v.write(self.root/key,{'fixture':True})
+        report=ue_check.project_checks(self.root,shot)
+        self.assertEqual(report['status'],'FILES_ONLY')
+        self.assertIn('MovieRenderPipeline',report['verify_in_editor'])
+        v.write(path,{'Plugins':[dict(Name='MovieRenderPipeline',Enabled=False)]})
+        with self.assertRaisesRegex(ValueError,'disabled'):
+            ue_check.project_checks(self.root,shot)
+
+    def test_upgrade(self):
+        self.launch(BASE/'install.py')
+        manifest=self.target/'manifest.json'
+        v.write(manifest,dict(v.read(manifest),version='2.0.0-alpha.1'))
+        self.launch(BASE/'install.py',ok=False)
+        self.launch(BASE/'install.py','--upgrade')
+        self.assertEqual(v.read(manifest),v.read(BASE/'manifest.json'))
+        backup=list((self.target.parent.parent/'cinematic-video-backups').glob('*/*/manifest.json'))
+        self.assertEqual(len(backup),1)
+        self.assertEqual(v.read(backup[0])['version'],'2.0.0-alpha.1')
+
+    def test_failed_upgrade_rolls_back(self):
+        self.launch(BASE/'install.py')
+        sys.path.insert(0,str(BASE))
+        import install
+        stage=self.root/'broken-stage'
+        with self.assertRaises(OSError):
+            install.publish(stage,self.target,install.verify(self.target))
+        self.assertEqual(install.verify(self.target),install.verify(BASE))
+
     def test_platform_paths(self):
         with patch.object(v.sys,'platform','win32'):
             self.assertTrue(str(next(v.candidates('ue'), 'missing'))=='missing' or sys.platform=='win32')
@@ -125,7 +161,7 @@ class Setup(unittest.TestCase):
         r=dict(ue='ue',blender='blender',ffmpeg='ff',ffprobe='fp',runtime=dict(metal='not_enumerated'))
         (self.root/'surfaces').mkdir()
         (self.root/'surfaces/S01.png').write_bytes(b'cached')
-        errors=v.readiness('project',r,None,j,self.root)
+        errors=v.readiness('project',r,None,{'S01':j['S01']},self.root)
         self.assertEqual(len(errors),1)
         self.assertIn('METAL',errors[0])
 

@@ -11,16 +11,18 @@ digest = hashlib.sha256(path.read_bytes()).hexdigest()
 job = runpy.run_path(str(Path(__file__).with_name('pipeline.py')))['validate_ticket'](path)
 s = job['shot']
 folder = path.parent
-project = Path(u.Paths.convert_relative_path_to_full(u.Paths.get_project_file_path())).resolve()
+project = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()/(u.SystemLibrary.get_project_name()+'.uproject')
 if project!=Path(job['scene']) or job['engine']!='ue' or folder!=Path(job['folder']):
     raise RuntimeError('Wrong editor or job')
-sub = u.get_editor_subsystem(u.MoviePipelineQueueSubsystem)
+sub = runpy.run_path(str(Path(__file__).with_name('ue_check.py')))['editor_check'](u)
 queue = sub.get_queue()
 if sub.is_rendering() or queue.get_jobs() or list(folder.glob('*.png')):
     raise RuntimeError('Use a clean queue and new output directory')
 seq = u.load_asset(s['sequence'])
 if not seq or not u.EditorAssetLibrary.does_asset_exist(s['map']):
     raise RuntimeError('Missing map or sequence')
+if job['first']<seq.get_playback_start() or job['first']+job['count']>seq.get_playback_end():
+    raise RuntimeError('Requested frames exceed sequence playback range')
 rate = seq.get_display_rate()
 if rate.numerator!=rate.denominator*job['fps']:
     raise RuntimeError('Sequence display rate mismatch')

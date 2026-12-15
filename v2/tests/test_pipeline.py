@@ -10,6 +10,7 @@ import subprocess
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(BASE/'scripts'))
 import pipeline as v
+import reviews
 
 
 def png(index):
@@ -69,6 +70,52 @@ class Pipeline(unittest.TestCase):
         self.p['open_issues']=['glass']
         with self.assertRaises(ValueError):
             v.plan(self.p)
+
+    def packet(self,verdict='PASS'):
+        self.prepare('still')
+        v.collect(self.r,self.p,self.j,'still')
+        inbox=reviews.prepare(self.r,'still')
+        for slot in ('A','B'):
+            file=inbox/(slot+'.json')
+            row=v.read(file)
+            row.update(reviewer=slot,evidence='independent '+slot,native=True,verdict=verdict,
+                       blockers=[] if verdict=='PASS' else ['glass'])
+            v.write(file,row)
+        return inbox
+
+    def test_no_automatic_owner_vote(self):
+        self.packet()
+        file=reviews.merge(self.r,'still')
+        self.assertFalse(v.read(file)['owner_pass'])
+        with self.assertRaises(ValueError):
+            self.prepare('motion')
+
+    def test_change_after_merge(self):
+        inbox=self.packet()
+        file=reviews.merge(self.r,'still')
+        v.write(file,dict(v.read(file),owner_pass=True))
+        v.gate(self.r,self.p,self.j,'motion')
+        v.write(inbox/'A.json',dict(v.read(inbox/'A.json'),verdict='REJECT'))
+        with self.assertRaises(ValueError):
+            self.prepare('motion')
+
+    def test_rejection_kept(self):
+        self.packet('REJECT')
+        with self.assertRaises(ValueError):
+            reviews.merge(self.r,'still')
+        self.assertIn('glass',v.read(self.r/'reviews/still.json')['blockers'])
+
+    def test_copied_vote(self):
+        inbox=self.packet()
+        (inbox/'A.json').write_bytes((inbox/'B.json').read_bytes())
+        with self.assertRaises(ValueError):
+            reviews.merge(self.r,'still')
+
+    def test_changed_still(self):
+        inbox=self.packet()
+        next((self.r/'runs/still/S01').glob('*.png')).write_bytes(png(99))
+        with self.assertRaises(ValueError):
+            reviews.merge(self.r,'still')
 
     def test_routes(self):
         j = v.plan(v.read(BASE/'examples/project.json'))

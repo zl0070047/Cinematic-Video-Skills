@@ -123,6 +123,15 @@ def readiness(profile,report,three=None,jobs=None,root=None):
             modules(three)
         except (OSError,ValueError,KeyError) as exc:
             errors.append('Three.js r180: '+str(exc))
+    if jobs and root:
+        import runpy
+        inspect_project=runpy.run_path(str(HERE/'ue_check.py'))['project_checks']
+        for key,j in jobs.items():
+            if j['engine']=='ue':
+                try:
+                    report.setdefault('ue_projects',{})[key]=inspect_project(root,j['shot'])
+                except (ValueError,OSError,KeyError,TypeError) as e:
+                    errors.append(key+' UE: '+str(e))
     if jobs and any(j['engine']=='blender' and j['shot']['device']=='METAL' for j in jobs.values()):
         if report['runtime']['metal']!='enumerated':
             errors.append('METAL not enumerated in background Blender. No CPU fallback.')
@@ -257,6 +266,15 @@ def review(root,name,token,goal):
             d['blockers']==[], 'Owner hold or stale review '+name)
     votes = d['votes']
     require(len(votes)==2, 'Two reviews required')
+    inbox = root/'reviews'/'inbox'/name/token
+    if inbox.exists() or 'source_hashes' in d:
+        for slot,vote in zip(('A','B'),votes):
+            path = inbox/(slot+'.json')
+            require(sha(path)==d['source_hashes'][slot],'Changed original review '+slot)
+            raw = read(path)
+            require(raw['verdict']=='PASS' and raw['slot']==slot and raw['request']['token']==token and
+                    all(raw[k]==vote[k] for k in ('reviewer','evidence','native','full_speed','blockers')),
+                    'Review differs from original '+slot)
     for field in ('reviewer','evidence'):
         vals = {v[field].strip().casefold() for v in votes}
         require(len(vals)==2 and all(vals), 'Need independent '+field)
