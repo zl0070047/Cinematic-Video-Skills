@@ -1,9 +1,11 @@
 ---
 name: cinematic-video-skills
-description: 写实人物制作、数字人重建、标准人体基础网格、解剖白模、分阶段视觉验收与返修。用于 Blender 人物建模、绑定和视频制作，也支持 Tripo 动植物、分镜、合成、双人审片及三维检查。
+description: 电影级视频、商业广告 CG、实拍感、止损回退和成片放行。写实人物制作、数字人重建、标准人体基础网格、解剖白模、分阶段视觉验收与返修。用于 Blender 人物建模、绑定和视频制作，也支持 Tripo 动植物、分镜、合成、双人审片及三维检查。
 ---
 
-# Cinematic Video Skills (v01.6.1)
+# Cinematic Video Skills (v01.6.2)
+
+先执行[目标验收与止损](quality.md)。纯三维合规与用户指定的视觉目标须同时满足。用户否决、任一评审退回、证据不足或负责人判断未达标时暂停放行，回退并复测。正式视频先验难帧，再验动态短段，批量生产和交付前分别执行 quality_gate.py batch 与 release。技术 PASS 不代表成片通过。
 
 Break a video project into assignable, reworkable, and re-testable shots using 17 modular skills, Blender Cycles, FFmpeg, and a dual independent QA loop.
 

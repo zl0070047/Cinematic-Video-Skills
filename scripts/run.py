@@ -98,6 +98,9 @@ def main():
     from human_gate import verify
     for person in people['tasks']:
         verify(root,person)
+    if cmd=='render':
+        from quality_gate import before_batch
+        report['scope']=before_batch(root)
     sig=None
     for x in t:
         info=video(root/x['file'],x['frames'])
@@ -123,10 +126,11 @@ if __name__=='__main__':
     args=ap.parse_args();cmd=args.mode;root=args.project.resolve()
     if not root.is_dir():sys.exit('项目目录不存在')
     b=root/'build';b.mkdir(exist_ok=True)
-    report={'mode':cmd,'status':'FAIL'}
+    report={'mode':cmd,'status':'FAIL','release':'NOT_RELEASED'}
     try:
         d=read(root/'project.json');main();report['status']='PASS'
     except Exception as e:
         report['error']=e.output.decode(errors='replace')[-1200:] if isinstance(e,subprocess.CalledProcessError) else str(e)
     save(b/'report.json',report);print(report)
+    if cmd=='render' and report['status']=='PASS':print('TECHNICAL PASS ONLY — NOT RELEASED')
     sys.exit(int(report['status']!='PASS'))

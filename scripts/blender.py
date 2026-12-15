@@ -21,6 +21,8 @@ def prepare(p,d):
     return timeline
 def execute(p):
     d=read(p/'project.json');tl=prepare(p,d)
+    from quality_gate import before_batch
+    print(before_batch(p.resolve()))
     exe=os.environ.get('BLENDER_BIN') or shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
     check(Path(exe).is_file(),'请设置 BLENDER_BIN 为 Blender 可执行文件绝对路径')
     for t in ('ffmpeg','ffprobe'):

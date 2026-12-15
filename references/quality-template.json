@@ -1,0 +1,106 @@
+{
+  "version": "R01",
+  "goal": "",
+  "project_sha256": "",
+  "reference": "",
+  "route": "",
+  "owner_met_goal": false,
+  "open_issues": [
+    "待验"
+  ],
+  "history": [
+    {
+      "problem": "",
+      "attempts": 1,
+      "route": "",
+      "user_rejected": false,
+      "wrong_direction": false,
+      "retest": "",
+      "comparison": "",
+      "recalibration": ""
+    }
+  ],
+  "still": {
+    "file": "",
+    "reviews": [
+      {
+        "reviewer": "",
+        "version": "R01",
+        "goal": "",
+        "sha256": "",
+        "evidence": "",
+        "verdict": "PENDING",
+        "blockers": [],
+        "native_view": false,
+        "full_speed": false
+      },
+      {
+        "reviewer": "",
+        "version": "R01",
+        "goal": "",
+        "sha256": "",
+        "evidence": "",
+        "verdict": "PENDING",
+        "blockers": [],
+        "native_view": false,
+        "full_speed": false
+      }
+    ]
+  },
+  "motion": {
+    "file": "",
+    "reviews": [
+      {
+        "reviewer": "",
+        "version": "R01",
+        "goal": "",
+        "sha256": "",
+        "evidence": "",
+        "verdict": "PENDING",
+        "blockers": [],
+        "native_view": false,
+        "full_speed": false
+      },
+      {
+        "reviewer": "",
+        "version": "R01",
+        "goal": "",
+        "sha256": "",
+        "evidence": "",
+        "verdict": "PENDING",
+        "blockers": [],
+        "native_view": false,
+        "full_speed": false
+      }
+    ]
+  },
+  "final": {
+    "file": "",
+    "reviews": [
+      {
+        "reviewer": "",
+        "version": "R01",
+        "goal": "",
+        "sha256": "",
+        "evidence": "",
+        "verdict": "PENDING",
+        "blockers": [],
+        "native_view": false,
+        "full_speed": false
+      },
+      {
+        "reviewer": "",
+        "version": "R01",
+        "goal": "",
+        "sha256": "",
+        "evidence": "",
+        "verdict": "PENDING",
+        "blockers": [],
+        "native_view": false,
+        "full_speed": false
+      }
+    ],
+    "technical": "PENDING",
+    "technical_record": ""
+  }
+}
