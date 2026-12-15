@@ -12,9 +12,6 @@ import tempfile
 import time
 
 HERE = Path(__file__).resolve().parent
-UE = '/Users/Shared/Epic Games/UE_5.9/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'
-BL = '/Applications/Blender.app/Contents/MacOS/Blender'
-MEDIA = '/Applications/VideoFusion-macOS.app/Contents/Resources/'
 STAGES = ('still', 'motion', 'batch')
 
 
@@ -52,20 +49,99 @@ def source(root, name):
     return p
 
 
+def config_path():
+    return Path(os.getenv('CVS_CONFIG') or Path.home()/'.config'/'cinematic-video-v2'/'tools.json').expanduser()
+
+
+def settings():
+    file = config_path()
+    if not file.exists() and not os.getenv('CVS_CONFIG'):
+        return {}
+    data = read(file)
+    require(isinstance(data,dict) and set(data)<=set(('blender','ue','ffmpeg','ffprobe','three')),
+            'Expected keys blender, ue, ffmpeg, ffprobe or three in '+str(file))
+    for key,value in data.items():
+        require(isinstance(value,str) and Path(value).expanduser().is_absolute(), 'Expected absolute path for '+key)
+    return data
+
+
+def candidates(key):
+    if sys.platform=='darwin':
+        if key=='blender':
+            yield Path('/Applications/Blender.app/Contents/MacOS/Blender')
+        elif key=='ue':
+            yield from Path('/Users/Shared/Epic Games').glob('UE_*/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor')
+        else:
+            for folder in ('/opt/homebrew/bin','/usr/local/bin'):
+                yield Path(folder)/key
+    elif sys.platform=='win32':
+        base = Path(os.environ.get('ProgramFiles',r'C:\Program Files'))
+        if key=='blender':
+            yield from (base/'Blender Foundation').glob('Blender */blender.exe')
+        elif key=='ue':
+            yield from (base/'Epic Games').glob('UE_*/Engine/Binaries/Win64/UnrealEditor.exe')
+
+
 def tools():
     result = {}
-    for key, binary, default in [('blender','blender',BL), ('ue','UnrealEditor',UE),
-                                 ('ffmpeg','ffmpeg',MEDIA+'ffmpeg'), ('ffprobe','ffprobe',MEDIA+'ffprobe')]:
-        path = os.getenv(key.upper()+'_BIN') or shutil.which(binary) or default
-        result[key] = path if Path(path).is_file() and os.access(path, os.X_OK) else None
+    cfg = settings()
+    for key,binary in [('blender','blender'),('ue','UnrealEditor'),('ffmpeg','ffmpeg'),('ffprobe','ffprobe')]:
+        explicit = os.getenv(key.upper()+'_BIN') or cfg.get(key)
+        if explicit:
+            path = Path(explicit).expanduser()
+            require(path.is_absolute(),key.upper()+'_BIN requires an absolute path')
+        else:
+            found = shutil.which(binary)
+            options = [Path(found)] if found else [f for f in candidates(key) if f.is_file()]
+            # Do not silently select an incompatible editor installation.
+            path = options[0] if len(options)==1 else None
+        result[key] = str(path) if path and path.is_file() and os.access(path,os.X_OK) else None
     return result
 
 
-def doctor():
+def three_root(override=None):
+    path = override or os.getenv('THREE_DIR') or settings().get('three')
+    return Path(path).expanduser().resolve() if path else None
+
+
+def readiness(profile,report,three=None,jobs=None,root=None):
+    needed = set()
+    if profile in ('media','blender','ue','project'):
+        needed.update(('ffmpeg','ffprobe'))
+    if profile in ('blender','ue'):
+        needed.add(profile)
+    if profile=='project':
+        needed.update(j['engine'] for j in jobs.values())
+    errors = []
+    for key in sorted(needed):
+        if not report.get(key) or key+'_error' in report:
+            errors.append('Set '+key.upper()+'_BIN to a working executable')
+    if profile=='surface' or (jobs and any(j['preprocess'] and
+            (not root or not (root/'surfaces'/(key+'.png')).is_file()) for key,j in jobs.items())):
+        if not three or not all((three/'build'/name).is_file() for name in
+                                ('three.webgpu.min.js','three.tsl.min.js','three.core.min.js')):
+            errors.append('Set THREE_DIR to the Three.js 0.180.0 package root')
+        elif b'const t="180"' not in (three/'build/three.core.min.js').read_bytes()[:180]:
+            errors.append('Expected Three.js r180')
+    if jobs and any(j['engine']=='blender' and j['shot']['device']=='METAL' for j in jobs.values()):
+        if report['runtime']['metal']!='enumerated':
+            errors.append('METAL not enumerated in background Blender. No CPU fallback.')
+    return errors
+
+
+def doctor(profile='all',jobs=None):
     result = tools()
+    result['config'] = str(config_path())
+    result['python'] = sys.version.split()[0]
+    result['platform'] = sys.platform
+    if profile!='all':
+        needed = {profile} if not jobs else {j['engine'] for j in jobs.values()}
+        if profile in ('media','blender','ue','project'):
+            needed.update(('ffmpeg','ffprobe'))
+        result = {k:v for k,v in result.items() if k in needed or k in ('config','platform','python')}
     result['runtime'] = dict(metal='unverified', webgpu='unverified', mrq='unverified')
     for key in ('ffmpeg','ffprobe','blender'):
-        if result[key]:
+        if result.get(key):
             try:
                 lines = subprocess.check_output(
                     [result[key], '--version' if key=='blender' else '-version'],
@@ -73,13 +149,13 @@ def doctor():
                 result[key+'_version'] = next((x for x in lines if x.startswith('Blender ')), lines[0])
             except (subprocess.SubprocessError, IndexError) as e:
                 result[key+'_error'] = str(e)
-    if result['ue']:
+    if result.get('ue'):
         for parent in Path(result['ue']).parents:
             if (parent/'Build/Build.version').is_file():
                 ver = read(parent/'Build/Build.version')
                 result['ue_version'] = '.'.join(str(ver[x+'Version']) for x in ('Major','Minor','Patch'))
                 break
-    if result['blender']:
+    if result.get('blender') and sys.platform=='darwin':
         code = ("import bpy,json;p=bpy.context.preferences.addons['cycles'].preferences;"
                 "p.compute_device_type='METAL';p.refresh_devices();"
                 "print('DEVICES='+json.dumps([(d.name,d.type) for d in p.devices]))")
@@ -353,7 +429,7 @@ def finish(root,p,jobs,release):
     paths = out/'cuts.txt'
     clips = ['runs/batch/'+k+'/clip.mov' for k in jobs]
     require(all(c in batch['files'] for c in clips),'Unverified clips')
-    paths.write_text(''.join("file '../../"+c+"'\n" for c in clips))
+    paths.write_bytes(''.join("file '../../"+c+"'\n" for c in clips).encode())
     args = [tools()['ffmpeg'],'-v','error','-xerror','-f','concat','-safe',0,'-i',paths]
     if p.get('mix'):
         args.extend(['-i',source(root,p['mix']),'-map','0:v','-map','1:a','-ar',48000,'-c:a','pcm_s16le'])
@@ -366,8 +442,9 @@ def finish(root,p,jobs,release):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=['doctor','plan','context','run','collect','assemble','release','reject','surface'])
+    parser.add_argument('action',choices=['doctor','preflight','plan','context','run','collect','assemble','release','reject','surface'])
     parser.add_argument('root',nargs='?',type=Path)
+    parser.add_argument('--profile',choices=['plan','media','surface','blender','ue','project'],default='plan')
     parser.add_argument('--stage',choices=STAGES)
     parser.add_argument('--problem')
     parser.add_argument('--wrong',action='store_true')
@@ -376,6 +453,16 @@ def main():
     a = parser.parse_args()
     if a.action=='doctor':
         return doctor()
+    if a.action=='preflight':
+        jobs = None
+        if a.profile=='project':
+            require(a.root,'Supply project directory')
+            jobs = plan(read(a.root/'project.json'))
+        report = doctor(a.profile,jobs) if a.profile!='plan' else dict(python=sys.version.split()[0])
+        errors = readiness(a.profile,report,three_root(a.three) if a.profile in ('project','surface') else None,jobs,a.root)
+        if errors:
+            sys.exit('HOLD '+json.dumps(errors,ensure_ascii=False))
+        return dict(status='DEPENDENCIES_ONLY',profile=a.profile,report=report)
     require(a.root,'Project directory required')
     root = a.root.resolve()
     p = read(root/'project.json')
@@ -391,6 +478,7 @@ def main():
     if a.action=='surface':
         history(root,p)
         from surface import bake
+        a.three = three_root(a.three)
         require(jobs[a.shot]['shot']['surface'] and a.three,'Check shot or Three.js package')
         return bake(a.three,root/'surfaces'/(a.shot+'.png'))
     if a.action=='context':
@@ -398,7 +486,11 @@ def main():
     if a.action in ('assemble','release'):
         return finish(root,p,jobs,a.action=='release')
     require(a.stage,'Specify --stage')
-    return (dispatch if a.action=='run' else collect)(root,p,jobs,a.stage)
+    if a.action=='run':
+        errors = readiness('project',doctor('project',jobs),three_root(),jobs,root)
+        require(not errors,' / '.join(errors))
+        return dispatch(root,p,jobs,a.stage)
+    return collect(root,p,jobs,a.stage)
 
 
 if __name__=='__main__':

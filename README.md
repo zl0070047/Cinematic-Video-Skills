@@ -1,6 +1,9 @@
 # Cinematic Video Skills
 
-> [独立新版 v2.0.0-alpha.1](v2/README.md) · [新版入口](v2/SKILL.md) · [运行测试](v2/tests)
+> **首次安装 v2.0.0-alpha.2** · [下载独立 ZIP](https://github.com/zl0070047/Cinematic-Video-Skills/raw/main/dist/cinematic-video-v2-2.0.0-alpha.2.zip) · [SHA-256](dist/cinematic-video-v2-2.0.0-alpha.2.zip.sha256) · [部署指南](v2/references/setup.md) · [使用手册](v2/README.md)
+>
+> 解压并进入含 install.py 的目录。macOS / Linux 运行 `python3 -B install.py`，Windows 运行 `py -3 -B install.py`。只做镜头规划需要 Python 3.9+。请勿直接安装整个仓库。
+>
 > 新版按镜头分配工具，已验证 Blender CPU 单帧和 FFmpeg 合片。WebGPU 烘焙与 UE 队列仍待实机验证。下文保留 01.6.2 的使用说明与历史案例。
 
 **01.6.2 · 17 个视频制作工种 · 双人独立审片**

@@ -1,4 +1,6 @@
-# Cinematic Video · v2.0.0-alpha.1
+# Cinematic Video · v2.0.0-alpha.2
+
+**首次使用请看[安装与部署](references/setup.md)**。安装包已包含离线规划示例。先执行 `python3 -B install.py --check`，按需安装其他软件。
 
 **独立试验版，供已有场景的项目验证。** 本目录可单独复制，不导入上一代代码。入口为 [SKILL.md](SKILL.md)。旧版仍可单独使用。新版在同一项目内按镜头分配引擎、记录输入、检查阶段证据并合片。它不会从一句话生成完整的机场。
 

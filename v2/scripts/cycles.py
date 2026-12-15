@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import bpy
 
-job = json.loads(Path(sys.argv[-1]).read_text())
+job = json.loads(Path(sys.argv[-1]).read_text(encoding='utf8'))
 scene = bpy.context.scene
 if not scene.camera or Path(bpy.data.filepath).resolve()!=Path(job['scene']):
     raise RuntimeError('Check scene and camera')

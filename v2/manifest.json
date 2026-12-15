@@ -1,0 +1,22 @@
+{
+  "files": {
+    "LICENSE": "107a29ed30b70c791dbd4b634387b95685bea126b51ac43f4f5c1392c7f03c8a",
+    "README.md": "5da5ab815ce6267509c1d236e73b33969029646fe24469edfa0d98580f7ebf43",
+    "SKILL.md": "c47e9379b6ccc8c28284a03f1493b052bd1bd33773ab09c80e52025a708b6838",
+    "examples/project.json": "95031007eee1ddc9c0c4cf8a194c6f2561061beb128df24f81eb0689815bd3ca",
+    "examples/review.json": "7e6403bdcd3743fa0f62108a219bedf6bf034bacf3b92800e0b1368395f27b3b",
+    "install.py": "fd032034bf34136eabda61aea97c28d8cd42b24c5889ee9a18718279e4586bc7",
+    "references/direction.md": "ee81e5870dfb7b9879c7b78d06640551bac61ec17620105eb3c4cc161474aa1a",
+    "references/setup.md": "60ddbd68735f2b62fb4f917c837377db13f9ee0f78732d12d9f2c8a0b3af1e61",
+    "scripts/cycles.py": "e189cd49abdc154ad781ff48ee7b823a288108959473dceee131192e38b14491",
+    "scripts/pipeline.py": "adec3985a71975d71e5ae277cea725c08e327bdd5a2da434a95e0381768b0ef1",
+    "scripts/queue_ue.py": "214726b751851031312f8d3104442037bbbd2568383c623fd23d9826ae93c78e",
+    "scripts/surface.html": "0cd5df23ceceeb635999602f9de94c4d90a25f56fe3f87a9a0c9e647cfa53e8b",
+    "scripts/surface.py": "8a326d12345e84643421e72b13b0779f46feecfd7604ac7220c5bd0f3e394e9c",
+    "tests/smoke_blender.py": "17f4e84dd9d374abebdc04b8d4f8c5663a52fb3d1ad5a64ba724671275f128f4",
+    "tests/test_pipeline.py": "d5652d70a6d8130cee5acdc9f7aef8b8b646d046d33dd31aa300ea1492bed938",
+    "tests/test_setup.py": "b962e4152b4da68dbc4ed4298c367f3e4d23c25d3921ee6aad33ef0bf73b76e6"
+  },
+  "name": "cinematic-video-v2",
+  "version": "2.0.0-alpha.2"
+}
