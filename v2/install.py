@@ -66,7 +66,7 @@ def main():
             raise ValueError('Destination changed during installation')
         stage.rename(target)
     print('Installed:',target)
-    print('Restart the local Codex client. Run the installed install.py --check to verify.')
+    print('重启本地 Codex。首次使用请在安装目录运行', 'py -3' if os.name=='nt' else 'python3', '-B start.py')
 
 
 if __name__=='__main__':

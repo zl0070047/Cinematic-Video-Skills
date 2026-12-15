@@ -34,6 +34,23 @@ py -3 -B scripts/pipeline.py plan examples
 
 > 请只检查我的制作环境并运行内置分镜示例。告诉我两个镜头各自的工具分配、缺少的依赖和哪些能力尚未实测。不要运行客户项目或开始渲染。
 
+## 首次使用向导
+
+在解压或安装目录运行 `python3 -B start.py`。Windows 使用 `py -3 -B start.py`。直接回车只检查规划。输入 all 检查所有软件，输入 media、surface、blender 或 ue 只检查该用途。自动化调用须显式指定 --profile。缺少工具时向导显示对应官方下载页和配置命令，无需先安装全部软件。
+
+已安装但识别不到时，在本机按实际路径运行 `python3 -B start.py --bind "ffmpeg=/path/to/ffmpeg" --bind "ffprobe=/path/to/ffprobe"`。支持 blender、ue、ffmpeg、ffprobe。写入前验证路径，补充键时备份已有配置，不覆盖冲突项。若环境变量指定了错误位置，先检查下方优先级。
+
+### 试测本机
+
+```sh
+python3 -B start.py --benchmark CPU
+python3 -B start.py --benchmark CPU --webgpu
+```
+
+选择一条即可。第二条自动打开默认浏览器，在本机生成并回传 2048 × 2048 的测试纹理。可用 --texture 加现有 PNG 路径代替 --webgpu。两条命令都需要 Blender、FFmpeg 和 FFprobe。Apple 用户显式选择 METAL 时，后台进程无法枚举该设备会停止。浏览器支持 WebGPU 与 Blender 能否使用 Metal 分别验证。
+
+测试使用临时旋转方块，Cycles 4 采样，320 × 180，共 6 帧。报告 first_seconds 为首帧时间，median_seconds 为后五帧中位数，blender_seconds 包含启动与载入。按中位数给出的本地试样建议为 0.5 秒以内快速试样，超过 0.5 秒至 2 秒短段试样，超过 2 秒优先单帧。阈值是工作建议，不评定整机等级。DECODE_OK 表示六帧内容有变化，视频规格和解码通过。结果仅供相同测试条件下比较，不能线性外推到商业镜头。正式任务按 motion 收据中的 estimate_seconds 预算检查。
+
 ## 按用途部署
 
 下表从安装目录执行。Windows 将 python3 换成 py -3。选择需要的一行即可。preflight 返回 DEPENDENCIES_ONLY 表示所需入口已找到，渲染效果和硬件能力仍需单独验证。缺项时返回 HOLD 和非零退出码。
@@ -44,7 +61,7 @@ py -3 -B scripts/pipeline.py plan examples
 | 视频检查和合片 | `python3 -B scripts/pipeline.py preflight --profile media` | [FFmpeg 与 FFprobe](https://ffmpeg.org/download.html)，需要两个可执行文件 |
 | Blender 镜头 | `python3 -B scripts/pipeline.py preflight --profile blender` | [Blender](https://www.blender.org/download/) 和媒体工具。可用 `python3 -B tests/smoke_blender.py` 做一帧 CPU 测试 |
 | UE 镜头 | `python3 -B scripts/pipeline.py preflight --profile ue` | [Unreal Engine](https://www.unrealengine.com/download) 和媒体工具。工程中另需启用 Python Editor Script Plugin、Movie Render Queue，准备地图和序列 |
-| 表面贴图 | `python3 -B scripts/pipeline.py preflight --profile surface --three "/path/to/three"` | 本地 [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0) 包和支持 WebGPU 的浏览器。可在独立依赖目录用 npm install --ignore-scripts --save-exact three@0.180.0 获取，指定 node_modules/three |
+| 表面贴图 | `python3 -B scripts/pipeline.py preflight --profile surface` | 已内置 Three.js r180，另需支持 WebGPU 的浏览器。可选 --three 指定外部 r180 包根目录 |
 | 已有项目 | `python3 -B scripts/pipeline.py preflight "/path/to/film" --profile project` | 按实际镜头清单检查工具。已有缓存贴图可跳过生成依赖。此项不检查工程资产是否齐全 |
 
 完整环境报告用 `python3 -B scripts/pipeline.py doctor`。它可能启动独立的后台 Blender 进程做设备枚举，不会启动 UE。不要直接公开包含个人路径的报告。Windows、Linux 有配置入口，当前仅在 macOS 执行过本版集成测试。Cycles 只接受显式 CPU 或 METAL，尚不调度 CUDA、OptiX 或 HIP。在 Windows 或 Linux 测试示例时按实际需要修改副本中的设备，不要改动随包样例。需要 GPU 的工作不可自行降级。

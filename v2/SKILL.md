@@ -9,7 +9,7 @@ description: 从镜头需求规划和执行三维视频制作、商业写实验�
 
 ## 首次使用与环境迁移
 
-先读 [部署指南](references/setup.md)。在新的机器上先运行 install.py --check 和内置 plan。按用户用途执行 preflight，报告缺失的具体依赖与修复方法。首次规划不要求安装渲染工具。不要擅自下载软件、改全局配置、覆盖已有版本或将本机路径写回共享包。每次换机器、引擎版本或设备后重新验证。
+先读 [部署指南](references/setup.md)。在新的机器上先运行 install.py --check 和 start.py --profile plan。按需运行 start.py --profile media、surface、blender、ue 或 all。仅在获准试测后运行 start.py --benchmark CPU 或 METAL，--webgpu 会打开浏览器。不得把试样耗时当成正式项目报价。按用户用途执行 preflight，报告缺失的具体依赖与修复方法。首次规划不要求安装渲染工具。不要擅自下载软件、改全局配置、覆盖已有版本或将本机路径写回共享包。每次换机器、引擎版本或设备后重新验证。
 
 ## 接手
 

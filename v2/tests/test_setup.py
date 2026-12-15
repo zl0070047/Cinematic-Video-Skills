@@ -53,6 +53,45 @@ class Setup(unittest.TestCase):
         self.launch(src/'install.py',ok=False)
         self.assertFalse(self.target.exists())
 
+    def test_first_use_no_tools(self):
+        self.launch(BASE/'install.py')
+        self.launch(self.target/'start.py','--profile','plan')
+        self.env.pop('CVS_CONFIG')
+        self.env['HOME']=str(self.root)
+        self.env['USERPROFILE']=str(self.root)
+        self.env.pop('THREE_DIR',None)
+        self.launch(self.target/'start.py','--profile','surface')
+
+    def test_missing_dependency_guidance(self):
+        self.env['FFMPEG_BIN']=str(self.root/'missing')
+        self.env['FFPROBE_BIN']=str(self.root/'missing')
+        self.env.pop('CVS_CONFIG')
+        self.env['HOME']=self.env['USERPROFILE']=str(self.root)
+        output=self.launch(BASE/'start.py','--profile','media',ok=False)
+        self.assertIn(b'https://ffmpeg.org/download.html',output)
+
+    def test_bind_only_local(self):
+        self.env.pop('FFMPEG_BIN',None)
+        self.launch(BASE/'start.py','--bind','ffmpeg='+sys.executable)
+        settings=Path(self.env['CVS_CONFIG'])
+        self.assertEqual(v.read(settings),dict(ffmpeg=sys.executable))
+        self.launch(BASE/'start.py','--bind','ue=relative',ok=False)
+        self.assertEqual(v.read(settings),dict(ffmpeg=sys.executable))
+
+    def test_bands(self):
+        from benchmark import grade
+        self.assertEqual(len(set(grade(n) for n in (0.1,1,3))),3)
+        with self.assertRaises(ValueError):
+            grade(0)
+
+    def test_bundle(self):
+        from surface import modules
+        import zipfile
+        bundle=BASE/'vendor/three-r180.zip'
+        self.assertEqual(len(modules(bundle)),3)
+        with zipfile.ZipFile(bundle) as z:
+            self.assertIn(b'MIT License',z.read('LICENSE'))
+
     def test_dest(self):
         self.launch(BASE/'install.py','--dest',self.root/'other')
         self.assertTrue((self.root/'other/cinematic-video-v2/SKILL.md').exists())

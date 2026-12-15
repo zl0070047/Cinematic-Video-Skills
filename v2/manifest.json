@@ -1,22 +1,25 @@
 {
   "files": {
     "LICENSE": "107a29ed30b70c791dbd4b634387b95685bea126b51ac43f4f5c1392c7f03c8a",
-    "README.md": "5da5ab815ce6267509c1d236e73b33969029646fe24469edfa0d98580f7ebf43",
-    "SKILL.md": "c47e9379b6ccc8c28284a03f1493b052bd1bd33773ab09c80e52025a708b6838",
+    "README.md": "8bbc0aab00ee5405839fd6a33199d262ba30514a42f5168032599bc3b51d37aa",
+    "SKILL.md": "107ca771fa3ed4fca57aeef494019b7646e2f330ff95e5ecdebc026b91ae5a28",
     "examples/project.json": "95031007eee1ddc9c0c4cf8a194c6f2561061beb128df24f81eb0689815bd3ca",
     "examples/review.json": "7e6403bdcd3743fa0f62108a219bedf6bf034bacf3b92800e0b1368395f27b3b",
-    "install.py": "fd032034bf34136eabda61aea97c28d8cd42b24c5889ee9a18718279e4586bc7",
+    "install.py": "e1200c041860b3f9c2a5dddb748bacd1f54cbf30f6ad5fb33532c924dd0aa54f",
     "references/direction.md": "ee81e5870dfb7b9879c7b78d06640551bac61ec17620105eb3c4cc161474aa1a",
-    "references/setup.md": "60ddbd68735f2b62fb4f917c837377db13f9ee0f78732d12d9f2c8a0b3af1e61",
-    "scripts/cycles.py": "e189cd49abdc154ad781ff48ee7b823a288108959473dceee131192e38b14491",
-    "scripts/pipeline.py": "adec3985a71975d71e5ae277cea725c08e327bdd5a2da434a95e0381768b0ef1",
+    "references/setup.md": "341eb0ebaa477c5917a651af021cc0c27174b3b963bdd768ebd9aa729c15c8a3",
+    "scripts/benchmark.py": "0318f25a13820a76cf0881f9efd2da7fe0ca4263d6a25b9afa922eed59f9f3b5",
+    "scripts/cycles.py": "66a0537db347be8f040e7ed82bd16d46090535d9d6188255134221c4ec623ffb",
+    "scripts/pipeline.py": "40684cec13e089d8cbd3ac0ecd3ae63b1149a81f2005381a77edfd497deb56aa",
     "scripts/queue_ue.py": "214726b751851031312f8d3104442037bbbd2568383c623fd23d9826ae93c78e",
     "scripts/surface.html": "0cd5df23ceceeb635999602f9de94c4d90a25f56fe3f87a9a0c9e647cfa53e8b",
-    "scripts/surface.py": "8a326d12345e84643421e72b13b0779f46feecfd7604ac7220c5bd0f3e394e9c",
+    "scripts/surface.py": "3fe840ba43140041c166c4b1d5507e64f8c42baac984061cea497b7d6d27d9de",
+    "start.py": "d2dbb3cf0f988586ec2fc5aae7eac13de2aa7643d963323bc1120224bb86e906",
     "tests/smoke_blender.py": "17f4e84dd9d374abebdc04b8d4f8c5663a52fb3d1ad5a64ba724671275f128f4",
     "tests/test_pipeline.py": "d5652d70a6d8130cee5acdc9f7aef8b8b646d046d33dd31aa300ea1492bed938",
-    "tests/test_setup.py": "b962e4152b4da68dbc4ed4298c367f3e4d23c25d3921ee6aad33ef0bf73b76e6"
+    "tests/test_setup.py": "192448b4fb834c8f3b36291c0edead1599cb7970578631c37b6e05ba4783f26c",
+    "vendor/three-r180.zip": "ff2262d8d4c3489d6323e8b9d33bbd03ebae6c7cd50a4992df0d6b782b4859ad"
   },
   "name": "cinematic-video-v2",
-  "version": "2.0.0-alpha.2"
+  "version": "2.0.0-alpha.3"
 }

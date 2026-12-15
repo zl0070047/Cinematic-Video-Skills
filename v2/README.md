@@ -1,6 +1,6 @@
-# Cinematic Video · v2.0.0-alpha.2
+# Cinematic Video · v2.0.0-alpha.3
 
-**首次使用请看[安装与部署](references/setup.md)**。安装包已包含离线规划示例。先执行 `python3 -B install.py --check`，按需安装其他软件。
+**首次使用请看[安装与部署](references/setup.md)**。安装包已包含离线规划示例。执行 `python3 -B install.py --check` 校验文件，执行 `python3 -B start.py` 选择用途。Windows 用 py -3 替换 python3。
 
 **独立试验版，供已有场景的项目验证。** 本目录可单独复制，不导入上一代代码。入口为 [SKILL.md](SKILL.md)。旧版仍可单独使用。新版在同一项目内按镜头分配引擎、记录输入、检查阶段证据并合片。它不会从一句话生成完整的机场。
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 分工 | 按镜头类型、材质需要及显式指定的理由生成计划 | 规则分配，混合镜头需要先做对照。未自动比较画质 |
 | Blender | 后台载入现有场景、指定 CPU 或枚举 Metal、绑定表面图、按帧输出 | 当前只实测 CPU。设备枚举不能证明整段实际都用了 GPU |
-| Three.js r180 + WebGPU + TSL | 启动临时本地服务，在浏览器生成 2048 像素方形数据贴图 | 需本地依赖和可用的 WebGPU。新版未实测浏览器烘焙 |
+| Three.js r180 + WebGPU + TSL | 启动临时本地服务，在浏览器生成 2048 像素方形数据贴图 | 三个模块已内置。已在 Mac Chrome 通过 WebGPU 生成贴图并用于 Blender CPU 测试场景 |
 | UE | 生成编辑器 Python 调用，复查任务，向空 MRQ 队列提交指定帧段并监听结果 | 需已建的地图、序列和材质。编辑器内执行尚未实测，不自动建工程或启用 Nanite、Lumen、硬件光追 |
 | FFmpeg 与 FFprobe | 检查帧号及尺寸，直接封装 PNG 为 MOV，按镜头顺序合片，支持单条混音 | 审片文件可能很大。广播母版、色彩管理和多语言音轨需另行验证 |
 | 审片 | 核对两份独立结论、目标、问题、预算和内容哈希 | 不自动聘请评审，不判断身份真伪或画面质量。几何审计由外部完成 |
@@ -41,10 +41,10 @@ python3 -B tests/smoke_blender.py
 
 ## 材质与结构
 
-需要贴图时使用解压后的 Three.js r180 包根目录，保留其许可证和 build 内的 three.core.min.js、three.webgpu.min.js、three.tsl.min.js。以下命令会打开默认浏览器，服务仅在回环地址提供着色页面和三个模块。90 秒内未收到结果则停止。
+默认使用 vendor/three-r180.zip 中的三个模块，压缩包内保留 Three.js 作者的 MIT 许可证。无需 npm 或联网。以下命令会打开默认浏览器，服务仅在回环地址提供着色页面和三个模块。90 秒内未收到结果则停止。
 
 ```sh
-python3 -B scripts/pipeline.py surface film --shot S01 --three /path/to/three
+python3 -B scripts/pipeline.py surface film --shot S01
 ```
 
 输出 surfaces/S01.png。红通道用于粗糙度，绿通道用于流痕明度，蓝通道供细节试验。UE 需先导入为线性数据并接好材质。脚本检查导入路径及 sRGB 标记，不能证明着色接线正确。

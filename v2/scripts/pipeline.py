@@ -101,7 +101,7 @@ def tools():
 
 def three_root(override=None):
     path = override or os.getenv('THREE_DIR') or settings().get('three')
-    return Path(path).expanduser().resolve() if path else None
+    return Path(path).expanduser().resolve() if path else HERE.parent/'vendor'/'three-r180.zip'
 
 
 def readiness(profile,report,three=None,jobs=None,root=None):
@@ -118,11 +118,11 @@ def readiness(profile,report,three=None,jobs=None,root=None):
             errors.append('Set '+key.upper()+'_BIN to a working executable')
     if profile=='surface' or (jobs and any(j['preprocess'] and
             (not root or not (root/'surfaces'/(key+'.png')).is_file()) for key,j in jobs.items())):
-        if not three or not all((three/'build'/name).is_file() for name in
-                                ('three.webgpu.min.js','three.tsl.min.js','three.core.min.js')):
-            errors.append('Set THREE_DIR to the Three.js 0.180.0 package root')
-        elif b'const t="180"' not in (three/'build/three.core.min.js').read_bytes()[:180]:
-            errors.append('Expected Three.js r180')
+        try:
+            from surface import modules
+            modules(three)
+        except (OSError,ValueError,KeyError) as exc:
+            errors.append('Three.js r180: '+str(exc))
     if jobs and any(j['engine']=='blender' and j['shot']['device']=='METAL' for j in jobs.values()):
         if report['runtime']['metal']!='enumerated':
             errors.append('METAL not enumerated in background Blender. No CPU fallback.')

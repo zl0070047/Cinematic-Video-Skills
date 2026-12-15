@@ -1,5 +1,6 @@
 """Runs only in a disposable Blender background process."""
 import json
+import time
 from pathlib import Path
 import sys
 import bpy
@@ -43,7 +44,9 @@ tree = getattr(scene,'compositing_node_group',None) or getattr(scene,'node_tree'
 if tree and any(n.type=='OUTPUT_FILE' for n in tree.nodes):
     raise RuntimeError('Use a scene without external file outputs')
 for frame in range(job['first'],job['first']+job['count']):
+    started = time.monotonic()
     scene.frame_set(frame)
     r.filepath=str(Path(job['folder'])/('f_%06d.png'%frame))
     if 'FINISHED' not in bpy.ops.render.render(write_still=True):
         raise RuntimeError('Frame failed')
+    print('CVS_FRAME_SECONDS='+str(time.monotonic()-started),flush=True)

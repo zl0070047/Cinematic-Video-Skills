@@ -7,9 +7,9 @@ import zipfile
 repo = Path(__file__).resolve().parents[1]
 src = repo/'v2'
 name = 'cinematic-video-v2'
-version = '2.0.0-alpha.2'
+version = '2.0.0-alpha.3'
 files = """
-LICENSE README.md SKILL.md install.py
+LICENSE README.md SKILL.md install.py start.py vendor/three-r180.zip scripts/benchmark.py
 references/direction.md references/setup.md examples/project.json examples/review.json
 scripts/pipeline.py scripts/cycles.py scripts/queue_ue.py scripts/surface.py scripts/surface.html
 tests/smoke_blender.py tests/test_pipeline.py tests/test_setup.py
@@ -18,7 +18,7 @@ data = {}
 for key in sorted(files):
     path = src/key
     assert not path.is_symlink() and src in path.resolve().parents
-    data[key] = path.read_bytes().replace(b'\r\n',b'\n')
+    data[key] = path.read_bytes() if path.suffix=='.zip' else path.read_bytes().replace(b'\r\n',b'\n')
     if path.suffix=='.py':
         compile(data[key],key,'exec')
 manifest = dict(name=name,version=version,files={k:hashlib.sha256(v).hexdigest() for k,v in data.items()})
