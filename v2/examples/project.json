@@ -1,0 +1,13 @@
+{
+  "purpose":"preview", "goal":"验证近景与全景的制作分工", "reference":"reference.jpg",
+  "route":"existing-assets", "fps":24, "width":1920, "height":1080, "budget_seconds":1800,
+  "shots":[
+    {"id":"S01","kind":"mechanism","scene":"model.blend","device":"METAL",
+     "pure3d":true,"surface":true,"binding":"Paint/Surface",
+     "start":1,"hard":15,"frames":96},
+    {"id":"S02","kind":"environment","scene":"Set/Set.uproject",
+     "map":"/Game/Main.Main","sequence":"/Game/Wide.Wide",
+     "dependencies":["Set/Content/Main.umap","Set/Content/Wide.uasset"],
+     "pure3d":true,"surface":false,"start":0,"hard":40,"frames":120}
+  ]
+}

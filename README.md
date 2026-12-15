@@ -1,5 +1,8 @@
 # Cinematic Video Skills
 
+> [独立新版 v2.0.0-alpha.1](v2/README.md) · [新版入口](v2/SKILL.md) · [运行测试](v2/tests)
+> 新版按镜头分配工具，已验证 Blender CPU 单帧和 FFmpeg 合片。WebGPU 烘焙与 UE 队列仍待实机验证。下文保留 01.6.2 的使用说明与历史案例。
+
 **01.6.2 · 17 个视频制作工种 · 双人独立审片**
 
 **虹桥 T2 技术栈 · Three.js + WebGPU + TSL · Blender · Unreal Engine（UE）· FFmpeg**

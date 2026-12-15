@@ -1,0 +1,79 @@
+# Cinematic Video · v2.0.0-alpha.1
+
+**独立试验版，供已有场景的项目验证。** 本目录可单独复制，不导入上一代代码。入口为 [SKILL.md](SKILL.md)。旧版仍可单独使用。新版在同一项目内按镜头分配引擎、记录输入、检查阶段证据并合片。它不会从一句话生成完整的机场。
+
+| 环节 | 已具备的能力 | 当前限制 |
+| --- | --- | --- |
+| 分工 | 按镜头类型、材质需要及显式指定的理由生成计划 | 规则分配，混合镜头需要先做对照。未自动比较画质 |
+| Blender | 后台载入现有场景、指定 CPU 或枚举 Metal、绑定表面图、按帧输出 | 当前只实测 CPU。设备枚举不能证明整段实际都用了 GPU |
+| Three.js r180 + WebGPU + TSL | 启动临时本地服务，在浏览器生成 2048 像素方形数据贴图 | 需本地依赖和可用的 WebGPU。新版未实测浏览器烘焙 |
+| UE | 生成编辑器 Python 调用，复查任务，向空 MRQ 队列提交指定帧段并监听结果 | 需已建的地图、序列和材质。编辑器内执行尚未实测，不自动建工程或启用 Nanite、Lumen、硬件光追 |
+| FFmpeg 与 FFprobe | 检查帧号及尺寸，直接封装 PNG 为 MOV，按镜头顺序合片，支持单条混音 | 审片文件可能很大。广播母版、色彩管理和多语言音轨需另行验证 |
+| 审片 | 核对两份独立结论、目标、问题、预算和内容哈希 | 不自动聘请评审，不判断身份真伪或画面质量。几何审计由外部完成 |
+
+## 安装与自检
+
+从本目录运行。只依赖 Python 3.9+ 标准库和所选工具。可以通过 BLENDER_BIN、UE_BIN、FFMPEG_BIN、FFPROBE_BIN 指定可执行文件。doctor 会在独立 Blender 进程中枚举设备，不保存偏好。测试使用临时目录，模拟投票只用于测试。
+
+```sh
+python3 -B scripts/pipeline.py doctor
+python3 -B scripts/pipeline.py plan examples
+python3 -B tests/test_pipeline.py
+python3 -B tests/smoke_blender.py
+```
+
+最后一行会用 Blender 默认场景和 CPU 渲染一帧 64 × 64 的图。示例只提供分工计划，不含客户工程。实际使用时，在可信的独立项目目录 film 创建 [project.json](examples/project.json)。不要运行来历不明的工程或脚本。
+
+## 项目输入
+
+正式任务设 purpose 为 production，preview 永远不能交付。goal 保留用户目标。reference 填项目内的参考文件或包含参照哈希的清单。route 是解决核心问题的方法，不能仅用版本号。budget_seconds 为允许的整段渲染估算秒数，估算按短段耗时线性外推，无法保证实际成本。mix 可选，传入与全片等长的混音。项目输入使用相对路径。dependencies 要列出所有影响画面的外部依赖，漏填的文件无法检测变化。镜头按数组顺序剪辑。
+
+| 镜头字段 | 填写约定 |
+| --- | --- |
+| id、start、hard、frames | 唯一镜号、源场景起始帧、相对起始帧的难帧偏移、总帧数。至少三帧 |
+| kind | product 和 mechanism 选 Blender，environment 选 UE。mixed 必填 engine 和 reason |
+| engine、reason | 可覆盖默认选择。显式填 blender 或 ue 时写明比较依据 |
+| scene、device | Blender 用 .blend，明确填写 METAL 或 CPU。UE 用 .uproject，另填 map、sequence 和依赖 |
+| surface、binding | 需要程序纹理时为 true。Blender 用材质名/已连线的图像节点名，UE 用已导入纹理的资产路径 |
+| pure3d | 用户要求纯三维或自由绕飞时填 true，先完成几何复核 |
+
+## 材质与结构
+
+需要贴图时使用解压后的 Three.js r180 包根目录，保留其许可证和 build 内的 three.core.min.js、three.webgpu.min.js、three.tsl.min.js。以下命令会打开默认浏览器，服务仅在回环地址提供着色页面和三个模块。90 秒内未收到结果则停止。
+
+```sh
+python3 -B scripts/pipeline.py surface film --shot S01 --three /path/to/three
+```
+
+输出 surfaces/S01.png。红通道用于粗糙度，绿通道用于流痕明度，蓝通道供细节试验。UE 需先导入为线性数据并接好材质。脚本检查导入路径及 sRGB 标记，不能证明着色接线正确。
+
+按[制作判断](references/direction.md)完成真实结构检查。每个纯三维镜头提供 geometry/镜号/ 下的 front.png、left.png、right.png、top.png，以及含 status 与 scene_sha256 的 report.json。仅接受外部审计通过的 PASS 结果，保留原始审计证据。UE 需同时记录场景依赖。运行 context 获取项目输入标识，作为几何复核的 token。
+
+## 逐阶段执行
+
+以下命令分阶段运行，每次通过后才能向下推进。run 创建新目录并执行 Blender 任务。UE 镜头会打印一行 Python，在打开对应工程的独立 UE 编辑器 Python 控制台中逐条执行，等上一个任务完成再执行下一个。需启用 Python 和 Movie Render Queue。不要清空已有队列。collect 只接收已完成任务。
+
+```sh
+python3 -B scripts/pipeline.py context film
+python3 -B scripts/pipeline.py run film --stage still
+python3 -B scripts/pipeline.py collect film --stage still
+```
+
+按相同方式将 still 换为 motion，再换为 batch。still 取每镜头一张难帧。motion 覆盖难帧附近最多两秒，短镜头取约三分之一。需要其他风险窗口时拆镜。batch 之前核验前两阶段和预计成本。整段收集完毕再执行 assemble。最终复核后才能执行 release。
+
+```sh
+python3 -B scripts/pipeline.py assemble film
+python3 -B scripts/pipeline.py release film
+```
+
+## 如何留下证据
+
+几何、难帧、短段、成片分别使用 reviews/geometry.json、still.json、motion.json、final.json，均放在 reviews 目录。几何用 context 的 token，其他阶段用对应 collect 或 assemble 输出的 token。将[待审模板](examples/review.json)复制到相应位置。每位评审对同一 token 独立写明位置与判断，保留原始记录。原尺寸检查填 native，动态与最终成片完整原速复核填 full_speed。负责人另填 owner_pass。疑点留在 blockers 中。批量阶段的技术回执无需额外投票，最终复核覆盖整片。
+
+项目有未闭环问题时填 open_issues，用户否决设 veto 为 true。退回时立即执行下方命令，方向已证伪时追加 --wrong。
+
+```sh
+python3 -B scripts/pipeline.py reject film --problem cockpit-glass
+```
+
+保留 failures.jsonl。用同一个问题标识累计次数。同路线两次失败或一次方向错误即停用。新试验在独立目录保留日志和旧版，填写上次返回的 failure_log 哈希与 retest 对照方案，重新审核。仅在完成对应修正后清除项目阻塞项。旧文件不覆盖。更改输入、着色器或脚本会使旧凭据失效。记录检查依赖如实填写，不提供防篡改的身份认证。仅 RELEASE 输出的哈希对应 runs/final/review.mov。转码后不能沿用原签字。

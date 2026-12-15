@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Surface Lab</title>
+<style>body{background:#10151d;color:#dfdfdf;font:18px system-ui;margin:5%}canvas{width:53vh;border-radius:6px}small{display:block;margin:1em 0;color:#bccadb}</style>
+<h1>表面细节</h1><div id="msg">正在初始化 WebGPU</div><small>R　漆面粗糙度　　G　雨水流痕　　B　微小凹凸</small>
+<script type="importmap">{"imports":{"three/webgpu":"./three.webgpu.min.js","three/tsl":"./three.tsl.min.js"}}</script>
+<script type=module>
+import * as T from 'three/webgpu'
+import {uv,vec2,vec3,vec4,float,smoothstep,mx_noise_float,fract,sin,cos} from 'three/tsl'
+const msg=document.querySelector('#msg')
+try{
+ const a=await navigator.gpu?.requestAdapter()
+ if(!a)throw Error('WebGPU unavailable')
+ const renderer=new T.WebGPURenderer({antialias:false,preserveDrawingBuffer:true})
+ await renderer.init();if(!renderer.backend.isWebGPUBackend)throw Error('WebGPU backend required')
+ renderer.setSize(2048,2048,false);renderer.outputColorSpace=T.LinearSRGBColorSpace
+ document.body.appendChild(renderer.domElement)
+ const u=uv();const noise=(x,y)=>mx_noise_float(u.mul(vec2(x,y))).mul(.5).add(.5)
+ const wear=noise(184,26).mul(.36).add(noise(32,19).mul(.31)).add(noise(473,592).mul(.21)).add(noise(1300,960).mul(.12))
+ const trails=smoothstep(.56,.81,noise(692,19)).mul(noise(62,18)).add(noise(111,4).mul(.24))
+ const grain=noise(640,620).mul(.24).add(noise(1375,1660).mul(.41)).add(noise(32,56).mul(.35))
+ const mat=new T.MeshBasicNodeMaterial();mat.outputNode=vec4(wear,trails,grain,1)
+ const quad=new T.QuadMesh(mat);quad.render(renderer)
+ const blob=await new Promise(resolve=>renderer.domElement.toBlob(resolve,'image/png'))
+ const response=await fetch('result',{method:'POST',body:blob})
+ if(!response.ok)throw Error('Texture rejected')
+ msg.innerText='Three.js r'+T.REVISION+'  /  WebGPU  /  TSL  •  '+a.info.vendor+'  •  '+response.status+'  •  '+blob.size+' bytes'
+}catch(e){msg.innerText=String(e)}
+</script>

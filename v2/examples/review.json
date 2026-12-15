@@ -1,0 +1,7 @@
+{
+  "goal": "", "token": "", "owner_pass": false, "blockers": ["pending"],
+  "votes": [
+    {"reviewer":"","token":"","evidence":"","native":false,"full_speed":false,"pass":false,"blockers":["pending"]},
+    {"reviewer":"","token":"","evidence":"","native":false,"full_speed":false,"pass":false,"blockers":["pending"]}
+  ]
+}
