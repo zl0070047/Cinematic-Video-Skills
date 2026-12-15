@@ -1,18 +1,22 @@
 # Cinematic Video Skills
 
-先执行[目标验收与止损](quality.md)。纯三维合规与用户指定的视觉目标须同时满足。用户否决、任一评审退回、证据不足或负责人判断未达标时暂停放行，回退并复测。正式视频先验难帧，再验动态短段，批量生产和交付前分别执行 quality_gate.py batch 与 release。技术 PASS 不代表成片通过。
+**01.6.2 · 17 个视频制作工种 · Blender Cycles · FFmpeg · 双人独立审片**
 
-**17 个视频制作 Skill · Blender Cycles · FFmpeg · 双人独立审片**
+把一条视频拆成可以分工、验证和返工的镜头。用编码助手组织制作，用 Python 检查镜头顺序、素材和审片记录。正式制作从[目标验收与止损](quality.md)开始，先用最容易穿帮的镜头验证方案。
 
-把一条视频拆成能分工、能返工、能复测的镜头。适合用 Codex 等编码助手组织本地视频项目，也可以独立运行 Python 工具。当前版本为 01.6.2。
+![虹桥 T2 日出机位，东航客机、左下角地勤车与右侧廊桥同框](docs/images/r10-hero.png)
 
-逐镜或逐件识别主体。写实人物（含未标风格的人物、头部、手及旧模返修）先读[写实人物流程](human.md)，以标准人体基础网格重建解剖，逐阶段双人看图验收。Tripo 人物仅供参考。明确风格化人物、动物和植物沿用[Tripo 流程](tripo.md)。 分镜计划可输出 build/tripo-plan.json，生成操作由可用的 Tripo 入口执行。
+*上海虹桥 T2《过站》· R10 渲染预览 · 商业写实验收未通过。看左下角的车窗，再看驾驶舱玻璃。两处都在逆光里，能否读出玻璃背后的空间？*
 
-写实人物进入 base 阶段前读取[标准人体基础网格流程](base-mesh.md)。保留导入基线，核对比例与拓扑，双评通过后执行 freeze，再送审解剖白模。
+[快速开始](#快速开始) · [虹桥复盘](#虹桥复盘) · [正式制作](#正式制作) · [工种索引](#工种索引) · [动态复测](#动态复测) · [常见问题](#常见问题)
 
-## 三分钟跑通合片测试
+## 快速开始
 
-需要 Python 3.9+、FFmpeg 和 FFprobe。进入仓库根目录，指定一个尚不存在的输出目录。
+**想试工具**，运行下面的色块测试。**手上已有镜头**，从[建立镜头计划](#建立镜头计划)开始。**正在接手被退回的项目**，先恢复最近一次否决、原始目标和失败记录，再决定下一个试验。
+
+### 三分钟跑通合片
+
+准备 Git、Python 3.9+、FFmpeg 和 FFprobe。确保终端能找到两个媒体工具。测试无需 Blender、模型账号或 API 密钥。输出目录须尚未创建。
 
 ```bash
 git clone https://github.com/zl0070047/Cinematic-Video-Skills.git
@@ -20,49 +24,160 @@ cd Cinematic-Video-Skills
 python3 -B scripts/demo.py test-run
 ```
 
-看到 `DEMO PASS` 后打开 `test-run/build/review.mov`。这是带测试音的三秒色块样片。中间五条 FAIL 来自故意注入的错序、缺失和重复等故障。测试不需要 Blender 或模型 API 密钥。
+看到 `DEMO PASS` 后，打开 `test-run/build/review.mov`。你会看到三段各一秒的色块，听到测试音。样片共 72 帧，320 × 180，24 fps，音频 48 kHz。脚本故意测试缺镜、错序、重复镜号、总帧数错误和媒体缺失。五条预期的 `FAIL` 说明错误被拦下。最终状态仍为 `NOT_RELEASED`。
 
-## 让编码助手接手一个镜头
+### 建立镜头计划
 
-用 Codex 打开仓库目录，先读 [AGENTS.md](AGENTS.md) 和 [执行手册](guide.md)，再按 [任务清单](skills.json) 选择需要的 [Skill](skills)。可以从下面这条需求开始。
+在仓库根目录运行。下面用独立目录复制[外把手预演](example/project.json)，保留原样例。
 
-> 用 example/project.json 建立新的测试项目。先检查镜头顺序、时长和输入，生成各工种的任务卡。告诉我哪些素材缺失，保留上一版，等素材就绪后再合片。
+```bash
+mkdir shot-test
+cp example/project.json shot-test/project.json
+python3 -B scripts/run.py plan shot-test
+```
 
-| 工作 | 入口 | 产出 |
+打开 `shot-test/build/timeline.json`，核对 S06、S07、S08 的顺序和起止帧。每个镜头的 `subject` 标识主体，`action` 说明动作，`end` 记录切出时的状态。比如 S06 结束时把手与车身齐平，下一个镜头就要检查起始位置能否接上。
+
+| 位置 | 用途 |
+| --- | --- |
+| `project.json` | 约定画幅、帧率、镜号顺序和总帧数。所有镜头的 `frames` 之和须等于 `total` |
+| `build/jobs/` | 按工种分发任务。查看各文件中的 `assigned`，确认具体负责哪些镜头 |
+| `build/human-plan.json` 与 `build/tripo-plan.json` | 查看人物与其他资产的制作计划。生成资产仍需相应工具 |
+| `media/S06.mov` 等 | 放入逐镜无声视频，镜号与计划一致。样例另需在项目根目录放入 `mix.wav` |
+| `build/review.mov` | 合片后的待审文件。改剪、换音轨或重新编码后都要重新核验 |
+
+准备好镜头和混音后再执行以下命令。只有计划时，停在上一步即可。
+
+```bash
+python3 -B scripts/run.py check shot-test
+python3 -B scripts/run.py render shot-test
+```
+
+用 Codex 打开仓库时，从 [AGENTS.md](AGENTS.md)、[总入口](SKILL.md) 和[执行手册](guide.md)开始。可以直接给出这样的任务。
+
+> 读取 shot-test/project.json，生成任务卡并核对每个镜头的首尾状态。指出缺少的输入，保留旧版。先给出最容易暴露问题的机位、检查区域和一次最小试验。没有对应证据时不要启动整段渲染。
+
+## 虹桥复盘
+
+《过站》尝试在虹桥 T2 局部机坪上复现 A320 单桥靠泊场景。目标是自由移动摄影机时仍有商业广告的实拍感。下面七张图来自同一项目的不同阶段。它们记录了当时可以看见的问题，方便判断该回到哪一步。
+
+### 廊桥怎样接到飞机上
+
+| P3 R02 · 接机口 | P3 R02 · 行走机构 |
+| --- | --- |
+| ![接机口白模，可见折棚、门框和侧平台](docs/images/p3-cab.png) | ![廊桥下方白模，可见检修梯、支柱、轮组和线缆](docs/images/p3-bogie.png) |
+| 沿机身一侧观察折棚、门框和平台。放回整机后，检查舱门开启范围和接触边缘。 | 从下方沿支柱看到轮组。检查承重关系、车轮接地，以及检修梯与活动件之间的余量。 |
+
+白模能暴露悬空、穿插和厚度问题。单张局部图无法证明整座廊桥能运动。要验证靠接过程，还要检查伸缩、升降和转向时的极限位置，并把舱门与机身放在同一个尺度下复核。
+
+### 为什么加了细节还像模型
+
+| R10 · 驾驶舱 | R10 · 地勤车 |
+| --- | --- |
+| ![蓝灰白模中的机鼻曲面、风挡边框与雨刷连接件](docs/images/r10-clay0.png) | ![蓝灰白模中的厢式地勤车，驾驶室轮廓方正，车窗平整](docs/images/r10-clay1.png) |
+| 暂时忽略雨刷，沿机鼻看向风挡。先对照真实机型检查转折、窗框厚度与视线高度，再看小件。 | 暂时忽略格栅和轮毂。只看驾驶室剪影、玻璃倾角和轮拱间隙，判断观众能否相信里面坐得下驾驶员。 |
+
+![虹桥 R09 逆光画面，左下方地勤车与飞机风挡均大面积发黑](docs/images/r09.jpg)
+
+*R09 · 与[页首 R10](docs/images/r10-hero.png)对照。两个版本构图相近，存在多处变化，只适合追踪问题，不能据此认定某一个改动带来了提升。*
+
+R09 的地勤车驾驶室过方，车窗和飞机风挡接近黑块。R10 补了雨刷、驾驶舱内部和车轮等细节。回到整幅画面，观众能否看见这些变化？远处行驶车辆的精度和现场作业活动能否支撑真实机场的尺度？这些问题决定下一轮工作量。
+
+| 观察到的现象 | 成本最低的验证 | 根据结果决定返工范围 |
 | --- | --- | --- |
-| 分镜与分工 | [执行手册](guide.md) | 逐镜任务卡与时间线 |
-| 资产与摄影 | [Blender](blender.md) · [导入](assets.md) · [运镜](camera.md) | 场景、预览与摄影机轨迹 |
-| 灯光与动画 | [材质](studio.md) · [机构](mechanism.md) · [数字展示](twin.md) | 逐帧画面与运动记录 |
-| 审片与返工 | [双人复审](skills/blender-automation/references/temporal-review.md) · [纯 3D 门禁](skills/blender-automation/references/pure-3d-gate.md) · [记录模板](review-template.md) | 问题帧、四视角白模、修改范围及复测结论 |
+| 去掉材质仍像玩具 | 用相近焦距的实拍对齐车轮中心与车顶，比较轮廓 | 比例偏差明显就换资产或重建驾驶室，暂缓做旧和调色 |
+| 有座椅，玻璃仍发黑 | 固定曝光与机位，先检查无遮挡的内舱，再只恢复玻璃 | 分清内部照明、遮挡和玻璃材质各自的影响 |
+| 单帧可信，移动后像布景 | 回放车辆掠过机头的短段，逐帧看遮挡、反射和接地 | 反射粘在画面上就查材质与渲染，轮胎打滑就查运动约束 |
+| 全景显得空 | 对照相似机位实拍，标出作业主体、路线与等待位置 | 先让一次有目的的作业成立，再判断是否需要增加车辆与人员 |
 
-Blender 示例使用 5.3.1 测试。部分标注与拼图工具使用 macOS Swift 和 AppKit。测试模型可按资产说明从源码生成。通用调度脚本不会自动调用生成模型、启动两位评审或生成完整影片。
+### 从静帧到十五秒
 
-## 一次十秒短片带来的改动
+![十五秒短版的六行抽帧，依次为东航驾驶舱、南航机尾、发动机、国航机尾、机坪全景和东航日出](docs/images/r10-spotreview.jpg)
 
-《皇家方舟号》从七张静帧预演改到逐帧渲染，随后加入两位独立评审。两人分别看相同的抽样画面，指出海浪重复、脚步滑动等问题。通过抽样之后，原尺寸回看又发现静物局部变形。这促使我们把技术解码、原速回看和局部复测分开记录。
+*R10 短版 · 每行一个镜头，从左到右看同一镜头的三个时刻。竖向看剪辑顺序。点击图片可放大。*
 
-为自己的影片复制并修改 [检测窗口配置](example/ark-motion.json)，按实际分辨率、镜头边界和要检查的物体重新选框。示例片源和私人项目不随仓库发布。
+横看第一行，观察玻璃反射是否随视角变化。第三行要回到原速视频看风扇旋转，三张图无法判断频闪。竖看最后两行，检查全景切回机头后，太阳方向、机身亮度和地面反射是否连贯。东航、南航和国航的涂装还要按具体机型和机身左右侧逐项核对。
+
+这次制作在 Blender 中按米组织几何与动作，转入 UE 5.9 时换算为厘米并转换 Y 轴方向。电影渲染队列输出 PNG 序列，短版 15 秒、24 fps，共 360 帧。输出为 3840 × 1608，内部按 75% 渲染后做时域重建。这里展示的是缩略图。复查细节要回到原尺寸序列和最终编码文件。更换引擎或增加 Three.js、WebGPU、TSL 等工具时，先说明它会改善画面里的哪一处，再做同机位对照。
+
+## 正式制作
+
+### 先确定要验收什么
+
+把用途、原始目标、实拍参照、反例和上次退回原因写入项目记录。每类高风险镜头都选一个最容易穿帮的画面。比如机头近景看曲面和玻璃，广角全景看场地尺度和作业逻辑。以最终画幅、像素密度与计划光照试渲，标明内部分辨率。风格化项目按约定风格判断。
+
+| 主体或任务 | 从哪里开始 |
+| --- | --- |
+| 写实人物、头、手及旧模返修，含未指定风格的人物 | [人物流程](human.md) → [标准基础网格](base-mesh.md)。保存导入基线，核对比例与拓扑，双人通过后执行 `freeze`，再送审解剖白模。Tripo 人物仅作参考 |
+| 明确风格化的人物、动物和植物 | [Tripo 流程](tripo.md) 配合生成计划，逐件核对来源、可用角度和精度 |
+| 建筑、车辆、工业产品 | [资产导入](assets.md) · [Blender](blender.md) · [机构](mechanism.md)。先校准尺度、轴向、活动范围和接触关系 |
+| 灯光、摄影与展示 | [材质与灯光](studio.md) · [摄影机](camera.md) · [数字展示](twin.md)。锁定机位与曝光，保留可对照的基线 |
+
+### 纯三维检查
+
+要求纯 3D 或自由绕飞时，在有 Blender 的环境中用实际场景路径替换 `scene.blend`。按[纯三维规范](skills/blender-automation/references/pure-3d-gate.md)检查。
+
+```bash
+python3 -B scripts/pure3d_check.py scene.blend pure3d-audit --clay
+```
+
+查看 `report.json` 中的网格、贴图直连自发光、纯自发光占比及光源或 HDRI 检查。再分别看主视角、左偏 55°、右偏 55° 和高俯视 35° 的白模。找出侧面消失的结构、纸片厚度和背面缺失。上面的机头与车辆图只展示局部。审计通过且四视角经复核后，才能进入材质阶段。
+
+### 什么时候可以开整段渲染
+
+正式项目的 `project.json` 设为 `"purpose": "production"`，在 `quality_goal` 写入用户原始目标。将[待审模板](references/quality-template.json)复制为项目根目录的 `quality.json`。按[验收规则](quality.md)填入实际记录，保留历史。下面以 `film` 为项目目录，各命令在对应阶段执行。
+
+| 已经完成的工作 | 在仓库根目录运行 | 通过后允许做什么 |
+| --- | --- | --- |
+| 代表性难帧按原尺寸独立复核 | `python3 -B scripts/quality_gate.py still film` | `PILOT_ONLY`，制作动态短段 |
+| 最难运动窗口原速双评通过 | `python3 -B scripts/quality_gate.py batch film` | `BATCH_ONLY`，批量渲染和合片 |
+| 完整成片原速双评、技术及声音复核完成 | `python3 -B scripts/quality_gate.py release film --file build/review.mov` | `RELEASE`，仅交付输出哈希对应的文件 |
+
+从项目根目录用 `shasum -a 256 project.json` 及同一命令核对受审文件。两位评审各自看同一份未标注素材，独立写明镜号、帧段、可见问题和结论。使用[审片记录模板](review-template.md)保留证据。变更内容后撤销受影响的签字。不同剪辑分别记录。脚本能核对记录和文件哈希，视觉判断仍由评审和负责人承担。
+
+**何时止损？** 用户否决、任一评审退回、负责人判断未达标或证据不足，立即暂停放行。把问题写入 `open_issues`，保留原文件。先写出预计肉眼能看到的变化，再固定镜位、尺度、曝光与帧段，只改一个主要变量。方向已证伪就当轮淘汰。同一问题沿同一路线累计两轮仍未解决，默认淘汰该路线。换版本、工具或评委都不清零。复测通过后保留 `retest` 和历史记录。
+
+## 工种索引
+
+按[任务清单](skills.json)选择需要的工种。点击名称可查看具体执行说明。
+
+| 环节 | 工种 | 需要交接的内容 |
+| --- | --- | --- |
+| 定方向 | [创意总监](skills/creative-director/SKILL.md) · [视觉指导](skills/visual-art-direction/SKILL.md) · [视频导演](skills/ai-video-direction/SKILL.md) | 用途、参照、风格边界和不能接受的反例 |
+| 拆镜头 | [分镜](skills/cinematic-storyboard/SKILL.md) · [摄影](skills/cinematic-camera/SKILL.md) · [主体一致性](skills/character-consistency/SKILL.md) | 镜号、镜头时长、机位和首尾状态 |
+| 搭场景 | [Blender 自动化](skills/blender-automation/SKILL.md) · [数字孪生](skills/digital-twin/SKILL.md) · [程序动画](skills/procedural-animation/SKILL.md) | 场景尺度、装配关系、约束与动作曲线 |
+| 表达信息 | [动态图形](skills/motion-graphics/SKILL.md) · [数据可视化](skills/data-visualization/SKILL.md) · [着色效果](skills/shader-effects/SKILL.md) | 数据来源、标注、材质和变化逻辑 |
+| 连接镜头 | [转场](skills/seamless-transition/SKILL.md) · [合成](skills/video-compositing/SKILL.md) · [调色](skills/color-grading/SKILL.md) | 剪辑点、遮挡、曝光和色彩连续性 |
+| 审片交付 | [声音设计](skills/sound-design/SKILL.md) · [渲染与质检](skills/render-and-qc/SKILL.md) | 混音、技术报告、原速复核与交付文件 |
+
+## 动态复测
+
+十秒短片《皇家方舟号》从七张静帧预演转为逐帧渲染后，两位评审从抽帧中发现海浪重复和脚步滑动。原尺寸回看时，又发现静物局部变形。三类问题要分别看周期、足底接触和本应静止的边缘。
+
+先运行自测。将[检测窗口样例](example/ark-motion.json)复制到自己的项目，按实际分辨率、切点和物体位置重新选框。最后一条命令需要自行准备的 `input.mp4` 和调整后的配置。
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 python3 -B scripts/test_motion.py
-python3 -B scripts/motion_check.py input.mp4 example/ark-motion.json review-new
+cp example/ark-motion.json my-motion.json
+# 按实际影片修改 my-motion.json 后再运行
+python3 -B scripts/motion_check.py input.mp4 my-motion.json review-new
 ```
 
-检查输出的报告、CSV 和原尺寸局部。真实运动也可能产生高残差，分数低不能证明画面真实。复查时把未标注的同一段画面分别交给两位评审，保留各自结论，修正后按原范围复测。
+结合报告、CSV 和原尺寸局部定位可疑帧。真实运动也会造成高残差。对照前后帧确认问题，修复后用同一窗口复测，再按[动态审片说明](skills/blender-automation/references/temporal-review.md)原速回放整段。
 
-## 纯 3D 建模硬验收（01.5.3 新增）
+## 常见问题
 
-当任务要求**纯 3D 建模或自由绕飞**时，模型在“像实拍”盲测压力下容易偷偷改用 2D 生成图相机投影 + `Emission` 自发光糊弄过关。01.5.3 新增 [纯 3D 建模硬验收规范](skills/blender-automation/references/pure-3d-gate.md) 与自动化审计脚本，在正式渲染前强制拦截 2.5D 投影作弊，并先出 4 视角灰白模（主视角、左偏 55°、右偏 55°、高俯视 35°）过审几何结构：
+**运行计划后为什么没有视频？** `plan` 生成分工和时间线。`run.py render` 使用已完成的逐镜媒体合片。调度脚本不会自动调用生成模型、创建 UE 工程或启动两位评审。
 
-```bash
-python3 -B scripts/pure3d_check.py scene.blend pure3d-audit --clay
-```
+**为什么技术检查通过仍显示 HOLD？** 先核对项目用途、文件哈希、未解决问题和两份独立意见。预演项目不能通过正式交付检查。生产任务不得改成预演绕过检查。
 
-脚本直接检查 `.blend` 内的三维网格、`TexImage -> Emission` 投影特征、纯自发光占比及真实光源/HDRI，`report.json` 返回 `PASS` 且四视角白模通过后，再进入 PBR 材质与最终序列渲染。
+**换成 UE 后还需要检查吗？** 需要。`scripts/blender.py` 和 `scripts/run.py render` 已接入批量检查。外部渲染队列须在提交前主动运行 `batch`，交付前对实际文件运行 `release`。
+
+**仓库包含哪些资源？** 示例、工具、执行文档及本页图示。Blender 示例使用 5.3.1 测试，部分标注和拼图工具依赖 macOS Swift 与 AppKit。测试模型可按[资产说明](assets.md)从源码生成。虹桥完整工程、影片、外部素材库及私人项目均未随仓库发布。
 
 ## 许可
 
-[MIT License](LICENSE) 适用于本仓库代码和文档。自带素材与外部软件遵循各自许可。
+[MIT License](LICENSE) 适用于本仓库代码和文档。项目图示用于流程说明，涉及的品牌标识、外部素材和软件遵循各自的权利与许可约定。
