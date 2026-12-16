@@ -97,6 +97,8 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--file", type=Path, help="待交付文件，相对项目目录")
     args = parser.parse_args()
+    if args.stage == 'release':
+        parser.exit(1, 'HOLD legacy reviews cannot authorize release. See v2/references/acceptance.md and rerun the role reviews.\n')
     root = args.root.resolve()
     try:
         stage = dict(still="still", batch="motion", release="final")[args.stage]

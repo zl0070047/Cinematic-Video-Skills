@@ -1,4 +1,4 @@
-# Cinematic Video · v2.0.0-alpha.4
+# Cinematic Video · v2.0.0-alpha.5
 
 **首次使用请看[安装与部署](references/setup.md)**。安装包已包含离线规划示例。执行 `python3 -B install.py --check` 校验文件，执行 `python3 -B start.py` 选择用途。Windows 用 py -3 替换 python3。
 
@@ -84,13 +84,9 @@ python3 -B scripts/reviews.py prepare film still
 python3 -B scripts/reviews.py merge film still
 ```
 
-prepare 输出本地目录。分别把 A.json 和 B.json 分配给两位评审，各自只看自己的文件及 request.files 所列的同一批原始素材。文件路径以项目根目录为准。清单包含相对路径和内容哈希，不嵌入媒体、不发送消息、不启动外部评审。需要对外共享时先检查授权和参考资料范围。
+必须阅读[分角色检查与负责人签字方法](references/acceptance.md)。A 对照原始 CAD 和运动依据逐件检查。B 对照实际送审媒体逐镜检查画面。每个产品镜头的难帧自动生成四张无缩放分区图，须分别按 1:1 查看并放大记录。缩略图、拼图和未分区的整帧不能替代。两人分别填写生成的文件，禁止互看意见。
 
-评审保留 request 和 slot，填写 reviewer、evidence、verdict、native、full_speed 与 blockers。verdict 只接受 PASS 或 REJECT。写明具体帧与画面依据，退回时必须给出阻塞原因。将文件放回原位置。merge 核对原件、阶段、内容和重复意见，保留两份原件哈希。任一退回即停止。两份通过后 owner_pass 仍为 false，负责人必须独立检查目标后再修改合并文件的这一项。修改原始意见会阻断后续操作。新一轮须保留前次记录，不覆盖。
-
-## 如何留下证据
-
-几何、难帧、短段、成片分别使用 reviews/geometry.json、still.json、motion.json、final.json，均放在 reviews 目录。几何用 context 的 token，其他阶段用对应 collect 或 assemble 输出的 token。采用上述交接命令时该文件由 merge 生成。兼容旧项目手工流程时才使用[待审模板](examples/review.json)。每位评审对同一 token 独立写明位置与判断，保留原始记录。原尺寸检查填 native，动态与最终成片完整原速复核填 full_speed。负责人另填 owner_pass。疑点留在 blockers 中。批量阶段的技术回执无需额外投票，最终复核覆盖整片。
+产品镜头须在 project.json 提供 cad 和 motion_reference。正式环境镜头须声明 contains_product。额外风险帧写入 risk_frames。旧手填汇总表无法放行。最终负责人须独立完成全片原速视听、每镜复核并核对文件哈希。仅勾选 owner_pass 无效。
 
 项目有未闭环问题时填 open_issues，用户否决设 veto 为 true。退回时立即执行下方命令，方向已证伪时追加 --wrong。
 

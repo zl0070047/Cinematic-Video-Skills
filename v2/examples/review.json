@@ -1,7 +1,5 @@
 {
-  "goal": "", "token": "", "owner_pass": false, "blockers": ["pending"],
-  "votes": [
-    {"reviewer":"","token":"","evidence":"","native":false,"full_speed":false,"pass":false,"blockers":["pending"]},
-    {"reviewer":"","token":"","evidence":"","native":false,"full_speed":false,"pass":false,"blockers":["pending"]}
-  ]
+  "status": "PENDING",
+  "instructions": "Use scripts/reviews.py prepare to create version-bound A and B forms. This example cannot authorize release.",
+  "guide": "references/acceptance.md"
 }

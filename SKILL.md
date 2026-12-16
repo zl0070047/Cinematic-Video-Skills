@@ -5,7 +5,9 @@ description: 电影级视频、商业广告 CG、实拍感、止损回退和成�
 
 # Cinematic Video Skills (v01.6.2)
 
-先执行[目标验收与止损](quality.md)。纯三维合规与用户指定的视觉目标须同时满足。用户否决、任一评审退回、证据不足或负责人判断未达标时暂停放行，回退并复测。正式视频先验难帧，再验动态短段，批量生产和交付前分别执行 quality_gate.py batch 与 release。技术 PASS 不代表成片通过。
+**当前外发验收统一使用 [v2 分角色验收](v2/references/acceptance.md)。** A 对照 CAD 和运动，B 对每个产品镜头按原尺寸分区放大检查，负责人独立原速完整视听并逐镜复核。任何未验证项阻止外发。下方旧版记录仅作历史参考。
+
+先执行[目标验收与止损](quality.md)。纯三维合规与用户指定的视觉目标须同时满足。用户否决、任一评审退回、证据不足或负责人判断未达标时暂停放行，回退并复测。正式视频先验难帧，再验动态短段，旧版批量检查仅用于历史项目诊断，外发使用 v2/scripts/pipeline.py release。技术 PASS 不代表成片通过。
 
 Break a video project into assignable, reworkable, and re-testable shots using 17 modular skills, Blender Cycles, FFmpeg, and a dual independent QA loop.
 

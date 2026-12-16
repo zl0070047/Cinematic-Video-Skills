@@ -3,11 +3,12 @@
   "route":"existing-assets", "fps":24, "width":1920, "height":1080, "budget_seconds":1800,
   "shots":[
     {"id":"S01","kind":"mechanism","scene":"model.blend","device":"METAL",
+     "cad":"source/assembly.step","motion_reference":"source/motion.mov","risk_frames":[0,47,95],
      "pure3d":true,"surface":true,"binding":"Paint/Surface",
      "start":1,"hard":15,"frames":96},
     {"id":"S02","kind":"environment","scene":"Set/Set.uproject",
      "map":"/Game/Main.Main","sequence":"/Game/Wide.Wide",
      "dependencies":["Set/Content/Main.umap","Set/Content/Wide.uasset"],
-     "pure3d":true,"surface":false,"start":0,"hard":40,"frames":120}
+     "contains_product":false,"pure3d":true,"surface":false,"start":0,"hard":40,"frames":120}
   ]
 }

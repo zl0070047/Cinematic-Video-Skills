@@ -35,7 +35,7 @@ def evidence(root,stage):
                 folder = root/'runs'/'still'/key
                 frames = list(folder.glob('*.png'))
                 v.require(len(frames)==1,'Need exactly one still per shot')
-                expected.add(str(frames[0].relative_to(root)))
+                expected.add(frames[0].relative_to(root).as_posix())
         v.require(expected<=receipt['files'].keys(),'Incomplete review files')
         for name in sorted(expected):
             files[name] = receipt['files'][name]
@@ -48,9 +48,11 @@ def prepare(root,stage):
     request = evidence(root,stage)
     base = root/'reviews'/'inbox'/stage/request['token']
     v.require(not (root/'reviews'/(stage+'.json')).exists(),'Keep existing review. Archive before re-review.')
-    base.mkdir(parents=True,exist_ok=False)
+    v.require(not any((base/(k+'.json')).exists() for k in 'AB'),'Review already prepared')
+    assignments=v.audit.assignments(v,root,stage,request['token'],generate=True)
+    base.mkdir(parents=True,exist_ok=True)
     for slot in ('A','B'):
-        v.write(base/(slot+'.json'),dict(request=request,slot=slot,reviewer='',evidence='',
+        v.write(base/(slot+'.json'),dict(request=request,slot=slot,assignment=assignments[slot],results=v.audit.form(assignments[slot]),reviewer='',evidence='',
                 verdict='PENDING',native=False,full_speed=False,blockers=[]))
     return base
 
@@ -59,6 +61,7 @@ def merge(root,stage):
     req = evidence(root,stage)
     base = root/'reviews'/'inbox'/stage/req['token']
     target = root/'reviews'/(stage+'.json')
+    assignments=v.audit.assignments(v,root,stage,req['token'])
     votes = []
     sources = {}
     for slot in ('A','B'):
@@ -71,6 +74,7 @@ def merge(root,stage):
                   'Invalid blocker list')
         accepted = row['verdict']=='PASS'
         if accepted:
+            v.audit.validate(v,row,assignments[slot])
             v.require(row['native'] is True and not row['blockers'] and
                       (not req['full_speed_required'] or row['full_speed'] is True),'Incomplete PASS')
         else:
@@ -84,6 +88,8 @@ def merge(root,stage):
         v.require(len(values)==2 and all(values),'Need distinct '+key)
     result = dict(goal=req['goal'],token=req['token'],votes=votes,owner_pass=False,
                   blockers=[b for row in votes for b in row['blockers']],source_hashes=sources)
+    if stage=='final':
+        result['owner']=v.audit.owner_form(v.read(root/'project.json'))
     with target.open('x',encoding='utf8') as f:
         json.dump(result,f,ensure_ascii=False,indent=2)
     v.require(not result['blockers'],'Rejected. Keep originals and record reject before retesting.')
@@ -101,5 +107,5 @@ if __name__=='__main__':
             print('REVIEW_REQUIRED',prepare(args.root.resolve(),args.stage))
         else:
             print('OWNER_REVIEW_REQUIRED',merge(args.root.resolve(),args.stage))
-    except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+    except (v.subprocess.SubprocessError,OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
         sys.exit('HOLD '+str(exc))

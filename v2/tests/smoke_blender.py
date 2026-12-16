@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as tmp:
            '--python-expr',code])
     p = v.read(v.HERE.parent/'examples/project.json')
     p.update(width=64,height=64,shots=p['shots'][:1],reference='ref.txt')
-    p['shots'][0].update(surface=False,pure3d=False,device='CPU',scene=scene.name)
+    p['shots'][0].update(kind='environment',engine='blender',reason='empty test scene',contains_product=False,surface=False,pure3d=False,device='CPU',scene=scene.name)
     (root/'ref.txt').write_text('temporary fixture')
     v.write(root/'project.json',p)
     for action in ('run','collect'):

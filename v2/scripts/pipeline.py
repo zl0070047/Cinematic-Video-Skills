@@ -14,6 +14,15 @@ import time
 HERE = Path(__file__).resolve().parent
 STAGES = ('still', 'motion', 'batch')
 
+# UE also loads this file with runpy, outside the scripts import path.
+import importlib.util
+_AUDIT_SPEC = importlib.util.spec_from_file_location('cvs_audit', HERE/'audit.py')
+audit = importlib.util.module_from_spec(_AUDIT_SPEC)
+_AUDIT_SPEC.loader.exec_module(audit)
+from types import SimpleNamespace
+def api():
+    return SimpleNamespace(**globals())
+
 
 def require(ok, why):
     if not ok:
@@ -196,6 +205,9 @@ def plan(p):
         require(type(n) is int and n>=3 and type(s['start']) is int and s['start']>=0, key)
         require(type(s['hard']) is int and 0<=s['hard']<n, 'hard is a relative frame index')
         require(s['kind'] in ('product','mechanism','environment','mixed'), 'Unsupported shot type')
+        if s['kind']=='environment' and p['purpose']=='production':
+            require(type(s.get('contains_product')) is bool,'Declare contains_product for environment shots')
+        require(isinstance(s.get('risk_frames',[]),list) and all(type(i) is int and 0<=i<n for i in s.get('risk_frames',[])), 'Invalid risk_frames')
         require(type(s['surface']) is bool and type(s['pure3d']) is bool, 'Declare surface and pure3d')
         engine = s.get('engine','auto')
         if engine=='auto':
@@ -226,8 +238,10 @@ def limits(p,s,stage):
 
 def inputs(root,p,jobs):
     names = [p['reference']]
+    originals = {}
     for k,j in jobs.items():
         s = j['shot']
+        originals.update({item['path']:item['sha256'] for item in audit.sources(api(),root,s).values()})
         names.extend([s['scene'], *s.get('dependencies',[])])
         if s['surface']:
             names.append('surfaces/'+k+'.png')
@@ -236,7 +250,8 @@ def inputs(root,p,jobs):
             names.extend('geometry/'+k+'/'+a+'.png' for a in ('front','left','right','top'))
     if p.get('mix'):
         names.append(p['mix'])
-    return {name:sha(source(root,name)) for name in names}
+    originals.update({name:sha(source(root,name)) for name in set(names)-originals.keys()})
+    return originals
 
 
 def history(root,p):
@@ -267,14 +282,19 @@ def review(root,name,token,goal):
     votes = d['votes']
     require(len(votes)==2, 'Two reviews required')
     inbox = root/'reviews'/'inbox'/name/token
-    if inbox.exists() or 'source_hashes' in d:
-        for slot,vote in zip(('A','B'),votes):
-            path = inbox/(slot+'.json')
-            require(sha(path)==d['source_hashes'][slot],'Changed original review '+slot)
-            raw = read(path)
-            require(raw['verdict']=='PASS' and raw['slot']==slot and raw['request']['token']==token and
-                    all(raw[k]==vote[k] for k in ('reviewer','evidence','native','full_speed','blockers')),
-                    'Review differs from original '+slot)
+    require(inbox.is_dir() and set(d.get('source_hashes',{}))=={'A','B'},'Two original role reviews required')
+    assignments = audit.assignments(api(),root,name,token)
+    if name=='final':
+        audit.owner(api(),root,d)
+    for slot,vote in zip(('A','B'),votes):
+        path = inbox/(slot+'.json')
+        require(sha(path)==d['source_hashes'][slot],'Changed original review '+slot)
+        raw = read(path)
+        audit.validate(api(),raw,assignments[slot])
+        require(raw['request']['stage']==name and raw['request']['goal']==goal,'Wrong stage or goal')
+        require(raw['verdict']=='PASS' and raw['slot']==slot and raw['request']['token']==token and
+                all(raw[k]==vote[k] for k in ('reviewer','evidence','native','full_speed','blockers')),
+                'Review differs from original '+slot)
     for field in ('reviewer','evidence'):
         vals = {v[field].strip().casefold() for v in votes}
         require(len(vals)==2 and all(vals), 'Need independent '+field)
@@ -414,7 +434,7 @@ def collect(root,p,jobs,stage):
             head = png_header(f)
             require(head[:8]==b'\x89PNG\r\n\x1a\n' and int.from_bytes(head[16:20],'big')==p['width']
                     and int.from_bytes(head[20:24],'big')==p['height'],'Bad PNG dimensions')
-            files[str(f.relative_to(root))]=sha(f)
+            files[f.relative_to(root).as_posix()]=sha(f)
         run([tools()['ffmpeg'],'-v','error','-xerror','-i',frames[0],'-f','null','-'])
         estimate += done['seconds']*j['frames']/n
         if stage!='still':
@@ -423,7 +443,7 @@ def collect(root,p,jobs,stage):
             run([tools()['ffmpeg'],'-v','error','-xerror','-y','-framerate',p['fps'],'-start_number',start,
                  '-i',folder/('f_%0'+str(digits)+'d.png'),'-frames:v',n,'-c:v','copy',clip])
             probe(clip,p,n)
-            files[str(clip.relative_to(root))]=sha(clip)
+            files[clip.relative_to(root).as_posix()]=sha(clip)
     receipt = dict(stage=stage,context=ctx,files=files,estimate_seconds=round(estimate,3))
     write(out/'receipt.json',receipt)
     return dict(status='TECHNICAL_ONLY',token=fingerprint(receipt),estimate_seconds=estimate)
