@@ -77,6 +77,8 @@ def main():
     info = verify(ROOT)
     subprocess.run([sys.executable,'-B',str(ROOT/'scripts/pipeline.py'),'plan',str(ROOT/'examples')],
                    check=True,stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable,'-B',str(ROOT/'scripts/pipeline.py'),'board',str(ROOT/'examples/application')],
+                   check=True,stdout=subprocess.DEVNULL)
     print(info['version'],'integrity + offline plan OK')
     if args.check:
         return

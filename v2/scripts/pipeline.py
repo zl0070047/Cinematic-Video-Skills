@@ -19,6 +19,9 @@ import importlib.util
 _AUDIT_SPEC = importlib.util.spec_from_file_location('cvs_audit', HERE/'audit.py')
 audit = importlib.util.module_from_spec(_AUDIT_SPEC)
 _AUDIT_SPEC.loader.exec_module(audit)
+_STORY_SPEC = importlib.util.spec_from_file_location('cvs_story', HERE/'story.py')
+story = importlib.util.module_from_spec(_STORY_SPEC)
+_STORY_SPEC.loader.exec_module(story)
 from types import SimpleNamespace
 def api():
     return SimpleNamespace(**globals())
@@ -196,6 +199,8 @@ def plan(p):
         require(type(p[k]) is int and p[k]>0, k)
     require(not (p['width']%2 or p['height']%2), 'Need even dimensions')
     require(not (p.get('open_issues') or p.get('veto')), 'Unresolved user veto or issue')
+    if 'storytelling' in p or any('story' in s or 'flight' in s for s in p['shots']):
+        story.board(p)
     jobs = {}
     for s in p['shots']:
         key = s['id']
@@ -480,7 +485,7 @@ def finish(root,p,jobs,release):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=['doctor','preflight','plan','context','run','collect','assemble','release','reject','surface'])
+    parser.add_argument('action',choices=['board','doctor','preflight','plan','context','run','collect','assemble','release','reject','surface'])
     parser.add_argument('root',nargs='?',type=Path)
     parser.add_argument('--profile',choices=['plan','media','surface','blender','ue','project'],default='plan')
     parser.add_argument('--stage',choices=STAGES)
@@ -504,6 +509,8 @@ def main():
     require(a.root,'Project directory required')
     root = a.root.resolve()
     p = read(root/'project.json')
+    if a.action=='board':
+        return story.board(p,True)
     if a.action=='reject':
         require(a.problem and a.problem.strip(),'Specify problem')
         path = root/'failures.jsonl'

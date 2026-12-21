@@ -77,6 +77,23 @@ def assignments(v,root,stage,token,generate=False):
             checks+=['material','reflections','captions']
         if stage in ('motion','final'):
             checks.append('continuity')
+        if 'story' in s:
+            d=s['story']
+            a['shots'][key]['story']=d
+            engineering.append('carrier_and_variant')
+            if d['state'] in ('install','exploded','seated','operate'):
+                engineering.append('assembly_state')
+            if stage!='geometry':
+                checks.append('readable_action')
+                if d['state']=='effect':
+                    checks.append('visible_outcome')
+                if d['view']=='pov':
+                    checks.append('eye_anchor_and_occlusion')
+            if d['view']=='fpv':
+                a['shots'][key]['flight']=s['flight']
+                engineering.append('swept_clearance')
+                if stage in ('motion','final'):
+                    checks.extend(['horizon_and_speed','passage_readability'])
         tiles={}
         if refs and stage!='geometry':
             if stage=='still':
@@ -95,6 +112,8 @@ def assignments(v,root,stage,token,generate=False):
                 tiles.update(native_tiles(v,root,base,p,key,media,index,generate))
         b['shots'][key]=dict(checks=checks,tiles=tiles,source_hard=s['start']+s['hard'],
                              timeline_start=offset)
+        if 'story' in s:
+            b['shots'][key]['story']=s['story']
         offset+=s['frames']
     return {'A':a,'B':b}
 

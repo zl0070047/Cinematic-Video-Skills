@@ -1,6 +1,6 @@
 ---
 name: cinematic-video-v2
-description: 从镜头需求规划和执行三维视频制作、商业写实验证及止损。为 Blender Cycles、UE 电影渲染队列、Three.js WebGPU TSL 和 FFmpeg 分配工作。用于已有工程的镜头试验、分段渲染、审片复测与合片。
+description: 产品叙事、安装演示、POV 和 FPV 路径预演。从镜头需求规划和执行三维视频制作、商业写实验证及止损。为 Blender Cycles、UE 电影渲染队列、Three.js WebGPU TSL 和 FFmpeg 分配工作。用于已有工程的镜头试验、分段渲染、审片复测与合片。
 ---
 
 # 从一条难镜头开始
@@ -14,6 +14,10 @@ description: 从镜头需求规划和执行三维视频制作、商业写实验�
 ## 接手
 
 先恢复用户最近的目标、反例、否决、已授权操作、规格、预算和上一轮失败原因。不要因自主授权降低目标。读 [制作判断](references/direction.md) 选择对照和检查窗口，读 [执行契约](README.md) 确认命令与文件。用 Python 3.9+ 执行 scripts/pipeline.py doctor。记录哪些设备只是被找到、哪些已用真实任务验证。
+
+## 分镜先行
+
+新产品广告、安装讲解、使用者 POV 或 FPV 穿越先读[产品分镜与飞行预演](references/story.md)。建模前运行 scripts/pipeline.py board 项目目录。先证明配置差异、装配状态和可见结果能讲清，再选择机位。不强加穿越镜头。FPV 必须独立核查真实三维通道。将分镜字段保留到正式 project.json 中。恢复旧项目时不擅自改动已验收镜头。
 
 ## 决策
 

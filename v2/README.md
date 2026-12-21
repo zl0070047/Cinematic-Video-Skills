@@ -1,4 +1,4 @@
-# Cinematic Video · v2.0.0-alpha.5
+# Cinematic Video · v2.0.0-alpha.6
 
 **首次使用请看[安装与部署](references/setup.md)**。安装包已包含离线规划示例。执行 `python3 -B install.py --check` 校验文件，执行 `python3 -B start.py` 选择用途。Windows 用 py -3 替换 python3。
 
@@ -12,6 +12,10 @@
 | UE | 生成编辑器 Python 调用，复查任务，向空 MRQ 队列提交指定帧段并监听结果 | 需已建的地图、序列和材质。编辑器内执行尚未实测，不自动建工程或启用 Nanite、Lumen、硬件光追 |
 | FFmpeg 与 FFprobe | 检查帧号及尺寸，直接封装 PNG 为 MOV，按镜头顺序合片，支持单条混音 | 审片文件可能很大。广播母版、色彩管理和多语言音轨需另行验证 |
 | 审片 | 核对两份独立结论、目标、问题、预算和内容哈希 | 不自动聘请评审，不判断身份真伪或画面质量。几何审计由外部完成 |
+
+## 产品分镜与飞行预演
+
+运行 `python3 -B scripts/pipeline.py board examples/application`。可在无场景时检查两种安装方式、装配状态、使用者视角及 FPV 路径，输出逐帧相机位姿。参见[分镜字段与限制](references/story.md)。含叙事字段的工程在 plan 自动复查，审片准备同步分配专项问题。此版本没有自动创建引擎相机。
 
 ## 安装与自检
 

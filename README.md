@@ -1,8 +1,10 @@
 # Cinematic Video Skills
 
-> **首次安装 v2.0.0-alpha.5** · [下载独立 ZIP](https://raw.githubusercontent.com/zl0070047/Cinematic-Video-Skills/main/dist/cinematic-video-v2-2.0.0-alpha.5.zip) · [SHA-256](dist/cinematic-video-v2-2.0.0-alpha.5.zip.sha256) · [部署指南](v2/references/setup.md) · [使用手册](v2/README.md)
+> **首次安装 v2.0.0-alpha.6** · [下载独立 ZIP](dist/cinematic-video-v2-2.0.0-alpha.6.zip) · [SHA-256](dist/cinematic-video-v2-2.0.0-alpha.6.zip.sha256) · [部署指南](v2/references/setup.md) · [使用手册](v2/README.md)
 >
 > 解压并进入含 install.py 的目录。macOS / Linux 运行 `python3 -B install.py`，Windows 运行 `py -3 -B install.py`。只做镜头规划需要 Python 3.9+。请勿直接安装整个仓库。
+>
+> **[产品分镜与 FPV](v2/references/story.md)** · [17 秒双配置样例](v2/examples/application/project.json) · 建模前检查装配状态、可见效果、POV 和 FPV 通道。
 >
 > **[新版验收规则](v2/references/acceptance.md)** · A 查 CAD 与运动 · B 每镜原尺寸分区放大 · 负责人完整原速视听。旧版手工汇总不再允许外发。
 >

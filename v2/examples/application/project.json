@@ -1,0 +1,250 @@
+{
+  "fps": 24,
+  "storytelling": {
+    "audience": "景观设计人员",
+    "takeaway": "两种接口，步道光区如何布置"
+  },
+  "shots": [
+    {
+      "id": "L01",
+      "frames": 48,
+      "hard": 24,
+      "pure3d": true,
+      "story": {
+        "question": "产品长什么样？",
+        "visible": "从透镜退至外壳与墙角",
+        "carrier": "庭院墙面",
+        "anchor": "深色透镜下沿",
+        "variant": "壁装",
+        "view": "observer",
+        "state": "identify",
+        "basis": "虚构庭院预演，尺寸和配光待核",
+        "stop": "主体遮挡或安装面与光区读不清"
+      }
+    },
+    {
+      "id": "L02",
+      "frames": 36,
+      "hard": 18,
+      "pure3d": true,
+      "story": {
+        "question": "底板在哪？",
+        "visible": "拉开灯体露出底板",
+        "carrier": "庭院墙面",
+        "anchor": "深色透镜下沿",
+        "variant": "壁装",
+        "view": "installer",
+        "state": "exploded",
+        "basis": "虚构庭院预演，尺寸和配光待核",
+        "stop": "主体遮挡或安装面与光区读不清",
+        "interface": "墙面与背板",
+        "order": "分解示意，不代表工艺"
+      }
+    },
+    {
+      "id": "L03",
+      "frames": 36,
+      "hard": 18,
+      "pure3d": true,
+      "story": {
+        "question": "灯体怎么接上？",
+        "visible": "从斜侧看安装面靠合",
+        "carrier": "庭院墙面",
+        "anchor": "深色透镜下沿",
+        "variant": "壁装",
+        "view": "installer",
+        "state": "install",
+        "basis": "虚构庭院预演，尺寸和配光待核",
+        "stop": "主体遮挡或安装面与光区读不清",
+        "interface": "灯体背面与底板",
+        "order": "先定位再靠合，示意"
+      }
+    },
+    {
+      "id": "L04",
+      "frames": 24,
+      "hard": 12,
+      "pure3d": true,
+      "story": {
+        "question": "是否就位？",
+        "visible": "保持接缝稳定",
+        "carrier": "庭院墙面",
+        "anchor": "深色透镜下沿",
+        "variant": "壁装",
+        "view": "observer",
+        "state": "seated",
+        "basis": "虚构庭院预演，尺寸和配光待核",
+        "stop": "主体遮挡或安装面与光区读不清",
+        "alignment": "核对背板和灯体基准面"
+      }
+    },
+    {
+      "id": "L05",
+      "frames": 48,
+      "hard": 24,
+      "pure3d": true,
+      "story": {
+        "question": "开启时什么变化？",
+        "visible": "固定曝光拍亮灯",
+        "carrier": "庭院墙面",
+        "anchor": "深色透镜下沿",
+        "variant": "壁装",
+        "view": "observer",
+        "state": "operate",
+        "basis": "虚构庭院预演，尺寸和配光待核",
+        "stop": "主体遮挡或安装面与光区读不清",
+        "motion": "灯体不动，光源开启"
+      }
+    },
+    {
+      "id": "L06",
+      "frames": 48,
+      "hard": 24,
+      "pure3d": true,
+      "story": {
+        "question": "柱装有什么不同？",
+        "visible": "保留透镜朝向并露出柱顶",
+        "carrier": "步道立柱",
+        "anchor": "深色透镜下沿",
+        "variant": "柱装",
+        "view": "installer",
+        "state": "seated",
+        "basis": "虚构庭院预演，尺寸和配光待核",
+        "stop": "主体遮挡或安装面与光区读不清",
+        "change": "墙面背板换为柱顶接口",
+        "alignment": "核对柱顶安装面"
+      }
+    },
+    {
+      "id": "L07",
+      "frames": 96,
+      "hard": 48,
+      "pure3d": true,
+      "story": {
+        "question": "光如何延伸到下一段？",
+        "visible": "低空通过两侧立柱，退出时露出转弯",
+        "carrier": "步道立柱",
+        "anchor": "深色透镜下沿",
+        "variant": "柱装",
+        "view": "fpv",
+        "state": "effect",
+        "basis": "虚构庭院预演，尺寸和配光待核",
+        "stop": "主体遮挡或安装面与光区读不清",
+        "receiver": "路面",
+        "outcome": "前后两个光区与弯道同框"
+      },
+      "risk_frames": [
+        0,
+        24,
+        48,
+        72,
+        95
+      ],
+      "flight": {
+        "entry": "朝步道前进",
+        "passage": "两柱之间",
+        "reveal": "弯道第二个光区",
+        "exit": "回平并对准步道",
+        "clearance_m": 0.15,
+        "speed_limit_mps": 4,
+        "roll_limit_deg": 12,
+        "rate_limit_dps": 40,
+        "boxes_m": [
+          [
+            -1.2,
+            3.8,
+            0,
+            -0.75,
+            4.2,
+            1.2
+          ],
+          [
+            0.75,
+            3.8,
+            0,
+            1.2,
+            4.2,
+            1.2
+          ],
+          [
+            -6,
+            -1,
+            -0.2,
+            6,
+            10,
+            0
+          ]
+        ],
+        "keys": [
+          [
+            0,
+            0,
+            0,
+            1.3,
+            0,
+            -8,
+            0
+          ],
+          [
+            24,
+            0,
+            2,
+            1,
+            0,
+            -6,
+            0
+          ],
+          [
+            48,
+            0,
+            4,
+            0.8,
+            -5,
+            -6,
+            -4
+          ],
+          [
+            72,
+            0.35,
+            6,
+            1,
+            -14,
+            -8,
+            -6
+          ],
+          [
+            95,
+            1,
+            7.8,
+            1.4,
+            -20,
+            -10,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "L08",
+      "frames": 72,
+      "hard": 36,
+      "pure3d": true,
+      "story": {
+        "question": "行人能看到哪里？",
+        "visible": "平视步道，保留近端与弯道",
+        "carrier": "步道立柱",
+        "anchor": "深色透镜下沿",
+        "variant": "柱装",
+        "view": "pov",
+        "state": "effect",
+        "basis": "虚构庭院预演，尺寸和配光待核",
+        "stop": "主体遮挡或安装面与光区读不清",
+        "receiver": "路面",
+        "outcome": "从步行高度看到连续布灯",
+        "observer": "步行者",
+        "eye_anchor": "眼高约1.6米，沿步道中心",
+        "occlusion": "避免立柱挡住弯道"
+      }
+    }
+  ]
+}
