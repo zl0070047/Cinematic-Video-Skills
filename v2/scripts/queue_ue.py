@@ -11,7 +11,10 @@ digest = hashlib.sha256(path.read_bytes()).hexdigest()
 job = runpy.run_path(str(Path(__file__).with_name('pipeline.py')))['validate_ticket'](path)
 s = job['shot']
 folder = path.parent
-project = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()/(u.SystemLibrary.get_project_name()+'.uproject')
+project_file = u.Paths.get_project_file_path()
+if not project_file:
+    raise RuntimeError('No active UE project file')
+project = Path(u.Paths.convert_relative_path_to_full(project_file)).resolve()
 if project!=Path(job['scene']) or job['engine']!='ue' or folder!=Path(job['folder']):
     raise RuntimeError('Wrong editor or job')
 sub = runpy.run_path(str(Path(__file__).with_name('ue_check.py')))['editor_check'](u)

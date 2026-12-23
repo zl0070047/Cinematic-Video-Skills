@@ -53,6 +53,8 @@ python3 -B start.py --benchmark CPU --webgpu
 
 ## 按用途部署
 
+使用官方 MCP 时，先看[接入与双端检查](official-mcp.md)。无须为了规划、合片或离线校验而启动两个编辑器。
+
 下表从安装目录执行。Windows 将 python3 换成 py -3。选择需要的一行即可。preflight 返回 DEPENDENCIES_ONLY 表示所需入口已找到，渲染效果和硬件能力仍需单独验证。缺项时返回 HOLD 和非零退出码。
 
 | 用途 | 使用前检查 | 需要准备 |

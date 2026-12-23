@@ -1,4 +1,4 @@
-# Cinematic Video · v2.0.0-alpha.6
+# Cinematic Video · v2.0.0-alpha.7
 
 **首次使用请看[安装与部署](references/setup.md)**。安装包已包含离线规划示例。执行 `python3 -B install.py --check` 校验文件，执行 `python3 -B start.py` 选择用途。Windows 用 py -3 替换 python3。
 
@@ -9,10 +9,14 @@
 | 分工 | 按镜头类型、材质需要及显式指定的理由生成计划 | 规则分配，混合镜头需要先做对照。未自动比较画质 |
 | Blender | 后台载入现有场景、指定 CPU 或枚举 Metal、绑定表面图、按帧输出 | 当前只实测 CPU。设备枚举不能证明整段实际都用了 GPU |
 | Three.js r180 + WebGPU + TSL | 启动临时本地服务，在浏览器生成 2048 像素方形数据贴图 | 三个模块已内置。已在 Mac Chrome 通过 WebGPU 生成贴图并用于 Blender CPU 测试场景 |
-| UE | 生成编辑器 Python 调用，复查任务，向空 MRQ 队列提交指定帧段并监听结果 | 需已建的地图、序列和材质。编辑器内执行尚未实测，不自动建工程或启用 Nanite、Lumen、硬件光追 |
+| UE | 生成编辑器 Python 调用，复查任务，向空 MRQ 队列提交指定帧段并监听结果 | 需已建的地图、序列和材质。UE 5.9 已实测独立标定帧，当前工程仍须复核，不自动建工程或启用 Nanite、Lumen、硬件光追 |
 | FFmpeg 与 FFprobe | 检查帧号及尺寸，直接封装 PNG 为 MOV，按镜头顺序合片，支持单条混音 | 审片文件可能很大。广播母版、色彩管理和多语言音轨需另行验证 |
 | 审片 | 核对两份独立结论、目标、问题、预算和内容哈希 | 不自动聘请评审，不判断身份真伪或画面质量。几何审计由外部完成 |
 
+## 逐步验收与跨引擎制作
+
+按任务选择[阶段上限与产品复核](references/industrial.md)、[两端官方 MCP](references/official-mcp.md)和[相机投影校验](references/camera.md)。项目里的 stage-limit.json 控制调度上限。可选 camera_match 将相机证据绑定进项目输入。基础规划和 UE 只读探测用标准库，Blender 官方连接探测使用已安装的 MCP Python SDK。
+ 
 ## 产品分镜与飞行预演
 
 运行 `python3 -B scripts/pipeline.py board examples/application`。可在无场景时检查两种安装方式、装配状态、使用者视角及 FPV 路径，输出逐帧相机位姿。参见[分镜字段与限制](references/story.md)。含叙事字段的工程在 plan 自动复查，审片准备同步分配专项问题。此版本没有自动创建引擎相机。
@@ -24,7 +28,7 @@
 ```sh
 python3 -B scripts/pipeline.py doctor
 python3 -B scripts/pipeline.py plan examples
-python3 -B tests/test_pipeline.py
+python3 -B -m unittest discover -s tests -p 'test_*.py'
 python3 -B tests/smoke_blender.py
 ```
 
@@ -63,7 +67,7 @@ python3 -B scripts/pipeline.py surface film --shot S01
 
 ## 逐阶段执行
 
-以下命令分阶段运行，每次通过后才能向下推进。run 创建新目录并执行 Blender 任务。UE 镜头会打印一行 Python，在打开对应工程的独立 UE 编辑器 Python 控制台中逐条执行，等上一个任务完成再执行下一个。需启用 Python 和 Movie Render Queue。不要清空已有队列。collect 只接收已完成任务。
+以下命令分阶段运行，每次通过后才能向下推进。run 创建新目录并执行 Blender 任务。UE 镜头会打印一行 Python，通过已核实的 UE 官方 MCP 或对应编辑器 Python 控制台逐条执行，等上一个任务完成再执行下一个。需启用 Python 和 Movie Render Queue。不要清空已有队列。collect 只接收已完成任务。
 
 ```sh
 python3 -B scripts/pipeline.py context film

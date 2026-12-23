@@ -4,7 +4,10 @@ from pathlib import Path
 import unreal as u
 
 root = Path(__file__).resolve().parent
-project = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()/(u.SystemLibrary.get_project_name()+'.uproject')
+project_file = u.Paths.get_project_file_path()
+if not project_file:
+    raise RuntimeError('No active UE project file')
+project = Path(u.Paths.convert_relative_path_to_full(project_file)).resolve()
 if project != root/'CvsProbe.uproject':
     raise RuntimeError('Unexpected project')
 queue = u.MoviePipelineQueue()

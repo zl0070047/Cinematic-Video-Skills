@@ -241,8 +241,35 @@ def limits(p,s,stage):
     return s['start'] + min(n-count, max(0,s['hard']-count//2)), count
 
 
+def stage_limit(root, action):
+    # Operational stop is separate from creative inputs so approved work remains verifiable.
+    f = root/'stage-limit.json'
+    if not f.exists() and not f.is_symlink():
+        return
+    require(not f.is_symlink() and f.is_file(), 'Invalid stage limit')
+    order = ('plan','geometry','surface','still','motion','batch','assemble','release')
+    stop = read(f)['through']
+    require(stop in order and action in order and order.index(action)<=order.index(stop),
+            'Stage limit: '+str(stop)+'. Wait for user confirmation before '+action)
+
+
+def camera_evidence(root,p):
+    if 'camera_match' not in p:
+        return [],None
+    import runpy
+    c=p['camera_match']
+    require(isinstance(c,dict) and set(c)<={'rig','ue','anchors','sensor','fov_tol','px_tol'},
+            'Invalid camera_match fields')
+    files=[c[k] for k in ('rig','ue','anchors')]
+    options={k:c[k] for k in ('sensor','fov_tol','px_tol') if k in c}
+    r=runpy.run_path(str(HERE/'camera_match.py'))['evaluate'](
+        [source(root,n) for n in files],width=p['width'],height=p['height'],**options)
+    require(r['status']=='PROJECTION_ONLY','Camera mismatch: '+str({k:v['failed'] for k,v in r['views'].items() if v['failed']}))
+    return files,r
+
+
 def inputs(root,p,jobs):
-    names = [p['reference']]
+    names = [p['reference'],*camera_evidence(root,p)[0]]
     originals = {}
     for k,j in jobs.items():
         s = j['shot']
@@ -364,6 +391,7 @@ def probe(file,p,n,audio=False):
 
 
 def request(root,p,jobs,stage):
+    stage_limit(root,stage)
     ctx = gate(root,p,jobs,stage)
     out = root/'runs'/stage
     out.mkdir(parents=True,exist_ok=False)
@@ -385,6 +413,7 @@ def validate_ticket(path):
     folder = path.parent
     root = folder.parents[2]
     stage = folder.parent.name
+    stage_limit(root,stage)
     p = read(root/'project.json')
     jobs = plan(p)
     j = jobs[folder.name]
@@ -455,6 +484,7 @@ def collect(root,p,jobs,stage):
 
 
 def finish(root,p,jobs,release):
+    stage_limit(root,'release' if release else 'assemble')
     ctx = gate(root,p,jobs,'batch')
     batch = checked(root,'batch',ctx)
     out = root/'runs'/'final'
@@ -503,6 +533,10 @@ def main():
             jobs = plan(read(a.root/'project.json'))
         report = doctor(a.profile,jobs) if a.profile!='plan' else dict(python=sys.version.split()[0])
         errors = readiness(a.profile,report,three_root(a.three) if a.profile in ('project','surface') else None,jobs,a.root)
+        if a.profile=='project':
+            _,match=camera_evidence(a.root.resolve(),read(a.root/'project.json'))
+            if match:
+                report['camera_match']=match
         if errors:
             sys.exit('HOLD '+json.dumps(errors,ensure_ascii=False))
         return dict(status='DEPENDENCIES_ONLY',profile=a.profile,report=report)
@@ -521,6 +555,7 @@ def main():
     if a.action=='plan':
         return jobs
     if a.action=='surface':
+        stage_limit(root,'surface')
         history(root,p)
         from surface import bake
         a.three = three_root(a.three)
@@ -532,6 +567,7 @@ def main():
         return finish(root,p,jobs,a.action=='release')
     require(a.stage,'Specify --stage')
     if a.action=='run':
+        stage_limit(root,a.stage)
         errors = readiness('project',doctor('project',jobs),three_root(),jobs,root)
         require(not errors,' / '.join(errors))
         return dispatch(root,p,jobs,a.stage)
@@ -541,5 +577,5 @@ def main():
 if __name__=='__main__':
     try:
         print(json.dumps(main(),ensure_ascii=False,indent=2))
-    except (ValueError,TypeError,KeyError,AttributeError,OSError,subprocess.SubprocessError,IndexError) as e:
+    except (ValueError,TypeError,KeyError,AttributeError,OSError,subprocess.SubprocessError,IndexError,ArithmeticError) as e:
         sys.exit('HOLD '+str(e))

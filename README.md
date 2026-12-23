@@ -1,8 +1,10 @@
 # Cinematic Video Skills
 
-> **首次安装 v2.0.0-alpha.6** · [下载独立 ZIP](dist/cinematic-video-v2-2.0.0-alpha.6.zip) · [SHA-256](dist/cinematic-video-v2-2.0.0-alpha.6.zip.sha256) · [部署指南](v2/references/setup.md) · [使用手册](v2/README.md)
+> **首次安装 v2.0.0-alpha.7** · [下载独立 ZIP](dist/cinematic-video-v2-2.0.0-alpha.7.zip) · [SHA-256](dist/cinematic-video-v2-2.0.0-alpha.7.zip.sha256) · [部署指南](v2/references/setup.md) · [使用手册](v2/README.md)
 >
 > 解压并进入含 install.py 的目录。macOS / Linux 运行 `python3 -B install.py`，Windows 运行 `py -3 -B install.py`。只做镜头规划需要 Python 3.9+。请勿直接安装整个仓库。
+>
+> **[Blender 与 Unreal 官方 MCP 联动](v2/references/official-mcp.md)** · [相机与 FOV 校验](v2/references/camera.md) · [工业产品白模验收](v2/references/industrial.md) · 导入前核对工程和实例，按指定阶段停止。
 >
 > **[产品分镜与 FPV](v2/references/story.md)** · [17 秒双配置样例](v2/examples/application/project.json) · 建模前检查装配状态、可见效果、POV 和 FPV 通道。
 >
@@ -10,7 +12,7 @@
 >
 > 已有完整旧版可用 `install.py --upgrade` 配合相应 Python 命令升级，旧目录自动备份。[双人审片与 UE 检查](v2/README.md)
 >
-> 安装后运行 `python3 -B start.py`（Windows 用 `py -3 -B start.py`）按需检查。包内自带 Three.js。macOS 已验证 Chrome WebGPU 贴图、Blender CPU 六帧试渲与 FFmpeg 合片。UE 队列仍待实测。下文保留 01.6.2 的使用说明与历史案例。
+> 安装后运行 `python3 -B start.py`（Windows 用 `py -3 -B start.py`）按需检查。包内自带 Three.js。macOS 已验证 Chrome WebGPU 贴图、Blender CPU 六帧试渲与 FFmpeg 合片。UE 5.9 已完成独立标定帧测试，正式拍摄前仍需核验目标工程和渲染队列。下文保留 01.6.2 的使用说明与历史案例。
 
 **01.6.2 · 17 个视频制作工种 · 双人独立审片**
 
